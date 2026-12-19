@@ -1,0 +1,40 @@
+{
+  "id": "./",
+  "name": "Wine Log",
+  "short_name": "Wine Log",
+  "description": "My Personal Wine Taste Log for Wine Lovers. Track bottles, study pairings, and unwind in the Vineyard Lounge.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#FBF5EC",
+  "theme_color": "#FBF5EC",
+  "lang": "en-US",
+  "categories": ["food", "lifestyle"],
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-192-maskable.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "./icons/icon-512-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
