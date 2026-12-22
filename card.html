@@ -437,6 +437,17 @@
       <h1 class="page-title" id="pageTitle">Shared Study Card</h1>
     </div>
 
+    <div class="error-card" id="shortIdCard" hidden>
+      <div class="section-kicker" style="margin-bottom:8px;">SHARED STUDY CARD</div>
+      <h2 style="font-family:'Libre Baskerville',Georgia,serif;margin:0 0 10px;color:#2A1A11;">Open Your Shared Study Card</h2>
+      <p style="margin:0 0 20px;color:#5A4433;">A friend shared Wine Log Study Card(s) with you. Tap below to flip the card, see who recommended it, and add it to your Private Wine Log Cellar.</p>
+      <a class="cta-btn" id="openShortInAppBtn" href="#">Open Study Card in Wine Log</a>
+      <p class="cta-caption" style="margin-top:10px;">First 12 wine logs free on iPhone.</p>
+      <div class="fallback-box" style="margin-top:16px;">
+        New to Wine Log? <a href="https://apps.apple.com/app/id6841693023">Download Wine Log on the App Store</a>, then tap this link again.
+      </div>
+    </div>
+
     <div class="error-card" id="errorCard" hidden>
       <h2>Study Card Link Incomplete</h2>
       <p>This shared Study Card link looks incomplete or expired. Ask your friend to share the card again from Wine Log.</p>
@@ -521,7 +532,20 @@
     (function () {
       var APP_STORE_URL = "https://apps.apple.com/app/id6841693023";
 
-      function extractRawD() {
+      function extractShortId() {
+        var params = new URLSearchParams(window.location.search);
+        var id = params.get("id");
+        if (id) return id.trim();
+        var hash = (window.location.hash || "").replace(/^#/, "");
+        if (hash) {
+          var hParams = new URLSearchParams(hash);
+          var hid = hParams.get("id");
+          if (hid) return hid.trim();
+        }
+        return "";
+      }
+
+            function extractRawD() {
         var params = new URLSearchParams(window.location.search);
         var d = params.get("d");
         if (d) return d.trim();
@@ -553,6 +577,26 @@
       function showError() {
         document.getElementById("errorCard").hidden = false;
         document.getElementById("viewer").hidden = true;
+      }
+
+      var shortId = extractShortId();
+      if (shortId && /^[a-zA-Z0-9_-]{4,32}$/.test(shortId)) {
+        document.getElementById("shortIdCard").hidden = false;
+        document.getElementById("errorCard").hidden = true;
+        document.getElementById("viewer").hidden = true;
+        var shortDeepLink = "winelog://study-card?id=" + encodeURIComponent(shortId);
+        var openBtn = document.getElementById("openShortInAppBtn");
+        openBtn.setAttribute("href", shortDeepLink);
+        openBtn.addEventListener("click", function (ev) {
+          ev.preventDefault();
+          window.location.href = shortDeepLink;
+          setTimeout(function () {
+            if (document.visibilityState === "visible") {
+              window.location.href = APP_STORE_URL;
+            }
+          }, 1600);
+        });
+        return;
       }
 
       var rawD = extractRawD();
