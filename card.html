@@ -1,0 +1,736 @@
+<!doctype html>
+<html lang="en-US">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#FBF6EE" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="description" content="A shared Wine Log Study Card — tap to flip and add to your cellar." />
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png" />
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+  <link rel="stylesheet" href="./fonts/fonts.css" />
+  <title>Shared Study Card · Wine Log</title>
+  <style>
+    :root {
+      --bg: #FBF6EE;
+      --bg-tile: #F5ECDD;
+      --card: #FFFDF9;
+      --note-bg: #F7EEDF;
+      --espresso: #3B2418;
+      --espresso-dark: #28170E;
+      --gold: #C9A46B;
+      --gold-deep: #8A6A2F;
+      --ink: #2A1A11;
+      --muted: #6A5342;
+      --line: rgba(201, 164, 107, 0.45);
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      background-color: var(--bg);
+      background-image:
+        linear-gradient(45deg, rgba(201, 164, 107, 0.06) 25%, transparent 25%),
+        linear-gradient(-45deg, rgba(201, 164, 107, 0.06) 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, rgba(201, 164, 107, 0.06) 75%),
+        linear-gradient(-45deg, transparent 75%, rgba(201, 164, 107, 0.06) 75%);
+      background-size: 28px 28px;
+      background-position: 0 0, 0 14px, 14px -14px, -14px 0;
+      color: var(--ink);
+      font-family: 'Source Sans 3', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    body {
+      display: flex;
+      justify-content: center;
+      padding: 20px 16px 36px;
+    }
+    main {
+      width: 100%;
+      max-width: 420px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .page-header {
+      width: 100%;
+      text-align: center;
+      margin-bottom: 14px;
+    }
+    .page-title {
+      font-family: 'Libre Baskerville', Georgia, 'Times New Roman', serif;
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--espresso);
+      margin: 0;
+      letter-spacing: -0.01em;
+    }
+    .note-banner {
+      width: 100%;
+      background: var(--note-bg);
+      border: 1.5px solid var(--gold);
+      border-radius: 16px;
+      padding: 12px 16px;
+      margin-bottom: 16px;
+      box-shadow: 0 4px 14px rgba(59, 36, 24, 0.06);
+    }
+    .note-banner[hidden] { display: none; }
+    .note-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--gold-deep);
+      margin: 0 0 4px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .note-text {
+      font-family: 'Libre Baskerville', Georgia, 'Times New Roman', serif;
+      font-style: italic;
+      font-size: 15px;
+      line-height: 1.45;
+      color: var(--espresso);
+      margin: 0;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .scene {
+      width: 100%;
+      perspective: 1100px;
+      margin-bottom: 18px;
+    }
+    .flip-card {
+      position: relative;
+      width: 100%;
+      min-height: 430px;
+      transform-style: preserve-3d;
+      transition: transform 0.6s cubic-bezier(0.22, 0.61, 0.36, 1);
+      cursor: pointer;
+    }
+    .flip-card.is-flipped {
+      transform: rotateY(180deg);
+    }
+    .card-face {
+      position: relative;
+      width: 100%;
+      min-height: 430px;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      background: var(--card);
+      border: 1.5px solid var(--gold);
+      border-radius: 22px;
+      box-shadow: 0 14px 32px rgba(59, 36, 24, 0.14);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .card-back {
+      position: absolute;
+      inset: 0;
+      transform: rotateY(180deg);
+      padding: 18px 20px 20px;
+      overflow-y: auto;
+    }
+    .front-hero {
+      position: relative;
+      height: 245px;
+      background:
+        radial-gradient(circle at 50% 35%, rgba(201, 164, 107, 0.28), transparent 65%),
+        linear-gradient(160deg, #4B2E1E 0%, #2C1910 60%, #1F110A 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .side-pill {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      background: rgba(40, 23, 14, 0.85);
+      color: #FBF6EE;
+      border: 1px solid rgba(201, 164, 107, 0.7);
+      border-radius: 999px;
+      padding: 4px 11px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+    .back-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+    .back-top .side-pill {
+      position: static;
+    }
+    .flip-icon-btn {
+      background: transparent;
+      border: 1px solid var(--line);
+      color: var(--espresso);
+      border-radius: 999px;
+      width: 32px;
+      height: 32px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      cursor: pointer;
+    }
+    .bottle-emblem {
+      width: 82px;
+      height: 140px;
+      filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.38));
+      margin-bottom: 12px;
+    }
+    .rec-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      background: rgba(59, 36, 24, 0.94);
+      color: #FBF6EE;
+      border: 1.25px solid var(--gold);
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22);
+      max-width: 100%;
+    }
+    .rec-badge[hidden] { display: none; }
+    .rec-badge-wrap {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 12px;
+    }
+    .front-body {
+      flex: 1;
+      padding: 18px 20px 20px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .wine-name {
+      font-family: 'Libre Baskerville', Georgia, 'Times New Roman', serif;
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--espresso);
+      margin: 0;
+      line-height: 1.25;
+      text-align: center;
+    }
+    .wine-sub {
+      font-size: 14px;
+      color: var(--muted);
+      margin: 4px 0 0;
+      text-align: center;
+    }
+    .tap-flip-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--espresso);
+      color: #FBF6EE;
+      border: 1px solid var(--gold);
+      border-radius: 999px;
+      padding: 7px 16px;
+      font-size: 13px;
+      font-weight: 600;
+      margin-top: 6px;
+    }
+    .section-kicker {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--gold-deep);
+      text-align: center;
+      margin: 8px 0 12px;
+    }
+    .notes-table {
+      width: 100%;
+      border-top: 1px solid var(--line);
+    }
+    .note-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      padding: 9px 0;
+      border-bottom: 1px solid var(--line);
+      font-size: 15px;
+    }
+    .note-row-label {
+      color: var(--gold-deep);
+      font-weight: 600;
+      flex-shrink: 0;
+      font-size: 13px;
+    }
+    .note-row-value {
+      color: var(--espresso);
+      font-weight: 600;
+      text-align: right;
+      word-break: break-word;
+    }
+    .tasting-block {
+      margin-top: 12px;
+      padding: 10px 12px;
+      background: var(--note-bg);
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      font-size: 14px;
+      line-height: 1.45;
+      color: var(--espresso);
+      white-space: pre-wrap;
+    }
+    .ornament {
+      text-align: center;
+      color: var(--gold);
+      letter-spacing: 0.6em;
+      font-size: 12px;
+      margin-top: auto;
+      padding-top: 14px;
+    }
+    .cta-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      padding: 15px 20px;
+      border-radius: 999px;
+      background: var(--espresso);
+      color: #FBF6EE;
+      border: 2px solid var(--gold);
+      font-family: 'Libre Baskerville', Georgia, 'Times New Roman', serif;
+      font-size: 17px;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(59, 36, 24, 0.22);
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+    .cta-btn:active {
+      transform: scale(0.985);
+      background: var(--espresso-dark);
+    }
+    .cta-caption {
+      font-size: 13px;
+      font-style: italic;
+      color: var(--muted);
+      text-align: center;
+      margin: 8px 0 0;
+    }
+    .pager {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      margin-top: 16px;
+    }
+    .pager[hidden] { display: none; }
+    .pager-btn {
+      background: var(--card);
+      border: 1.5px solid var(--gold);
+      color: var(--espresso);
+      width: 36px;
+      height: 36px;
+      border-radius: 999px;
+      font-size: 18px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .pager-btn:disabled {
+      opacity: 0.35;
+      cursor: default;
+    }
+    .pager-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .dots {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(201, 164, 107, 0.45);
+      border: none;
+      padding: 0;
+      cursor: pointer;
+    }
+    .dot.active {
+      background: var(--espresso);
+      width: 10px;
+      height: 10px;
+    }
+    .fallback-box {
+      width: 100%;
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      text-align: center;
+      font-size: 14px;
+      color: var(--muted);
+    }
+    .fallback-box a {
+      color: var(--espresso);
+      font-weight: 700;
+      text-decoration: underline;
+      text-decoration-color: var(--gold);
+      text-underline-offset: 3px;
+    }
+    .error-card {
+      width: 100%;
+      background: var(--card);
+      border: 2px solid var(--gold);
+      border-radius: 20px;
+      padding: 28px 22px;
+      text-align: center;
+      box-shadow: 0 10px 26px rgba(59, 36, 24, 0.10);
+    }
+    .error-card[hidden] { display: none; }
+    .error-card h2 {
+      font-family: 'Libre Baskerville', Georgia, 'Times New Roman', serif;
+      color: var(--espresso);
+      margin: 0 0 10px;
+      font-size: 20px;
+    }
+    .error-card p {
+      color: var(--muted);
+      margin: 0 0 18px;
+      font-size: 15px;
+    }
+    footer {
+      margin-top: 22px;
+      text-align: center;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    footer p { margin: 2px 0; }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="page-header">
+      <h1 class="page-title" id="pageTitle">Shared Study Card</h1>
+    </div>
+
+    <div class="error-card" id="errorCard" hidden>
+      <h2>Study Card Link Incomplete</h2>
+      <p>This shared Study Card link looks incomplete or expired. Ask your friend to share the card again from Wine Log.</p>
+      <a class="cta-btn" href="https://apps.apple.com/app/id6841693023">Download Wine Log on the App Store</a>
+    </div>
+
+    <div id="viewer" hidden style="width:100%;display:flex;flex-direction:column;align-items:center;">
+      <section class="note-banner" id="noteBanner" hidden>
+        <div class="note-label" id="noteLabel">NOTE FROM A FRIEND</div>
+        <p class="note-text" id="noteText"></p>
+      </section>
+
+      <div class="scene" id="cardScene">
+        <div class="flip-card" id="flipCard" role="button" tabindex="0" aria-label="Flip Study Card">
+          <div class="card-face card-front">
+            <div class="front-hero">
+              <span class="side-pill">FRONT</span>
+              <svg class="bottle-emblem" viewBox="0 0 80 150" fill="none" aria-hidden="true">
+                <rect x="33" y="4" width="14" height="16" rx="3" fill="#C9A46B" />
+                <path d="M33 20 H47 L49 48 C56 54 62 63 62 76 V136 C62 142 57 146 50 146 H30 C23 146 18 142 18 136 V76 C18 63 24 54 31 48 Z" fill="#180D08" stroke="#C9A46B" stroke-width="2" />
+                <rect x="24" y="82" width="32" height="40" rx="4" fill="#FBF6EE" stroke="#C9A46B" stroke-width="1.5" />
+                <line x1="30" y1="95" x2="50" y2="95" stroke="#3B2418" stroke-width="2" stroke-linecap="round" />
+                <line x1="33" y1="104" x2="47" y2="104" stroke="#C9A46B" stroke-width="1.8" stroke-linecap="round" />
+                <line x1="35" y1="112" x2="45" y2="112" stroke="#8A6A2F" stroke-width="1.5" stroke-linecap="round" />
+              </svg>
+              <div class="rec-badge" id="frontRecBadge" hidden>
+                <span aria-hidden="true">&#127863; &hearts;</span>
+                <span id="frontRecText"></span>
+              </div>
+            </div>
+            <div class="front-body">
+              <div>
+                <h2 class="wine-name" id="frontName"></h2>
+                <p class="wine-sub" id="frontSub"></p>
+              </div>
+              <span class="tap-flip-pill">&#8635; Tap to flip</span>
+            </div>
+          </div>
+
+          <div class="card-face card-back">
+            <div class="back-top">
+              <span class="side-pill">BACK</span>
+              <span class="flip-icon-btn" aria-hidden="true">&#8635;</span>
+            </div>
+            <div class="rec-badge-wrap">
+              <div class="rec-badge" id="backRecBadge" hidden>
+                <span aria-hidden="true">&#127863; &hearts;</span>
+                <span id="backRecText"></span>
+              </div>
+            </div>
+            <h2 class="wine-name" id="backName"></h2>
+            <div class="section-kicker">WINE NOTES</div>
+            <div class="notes-table" id="notesTable"></div>
+            <div class="tasting-block" id="tastingBlock" hidden></div>
+            <div class="ornament">&#10022; &#10022; &#10022;</div>
+          </div>
+        </div>
+      </div>
+
+      <a class="cta-btn" id="addToCellarBtn" href="#">+ Add to My Cellar</a>
+      <p class="cta-caption" id="ctaCaption"></p>
+
+      <div class="pager" id="pager" hidden>
+        <button type="button" class="pager-btn" id="prevBtn" aria-label="Previous study card">&lsaquo;</button>
+        <span class="pager-label" id="pagerLabel">Study Card 1 of 1</span>
+        <div class="dots" id="pagerDots"></div>
+        <button type="button" class="pager-btn" id="nextBtn" aria-label="Next study card">&rsaquo;</button>
+      </div>
+
+      <div class="fallback-box" id="fallbackBox">
+        New to Wine Log? <a href="https://apps.apple.com/app/id6841693023">Download Wine Log on the App Store</a> (first 12 wine logs free), then tap this link again to save it to your Private Wine Log Cellar.
+      </div>
+    </div>
+
+    <footer>
+      <p>For adults 21 and older. Please enjoy wine responsibly.</p>
+      <p>&copy; 2026 Umbrella App Studio</p>
+    </footer>
+  </main>
+
+  <script>
+    (function () {
+      var APP_STORE_URL = "https://apps.apple.com/app/id6841693023";
+
+      function extractRawD() {
+        var params = new URLSearchParams(window.location.search);
+        var d = params.get("d");
+        if (d) return d.trim();
+        var hash = (window.location.hash || "").replace(/^#/, "");
+        if (hash) {
+          var hParams = new URLSearchParams(hash);
+          var hd = hParams.get("d");
+          if (hd) return hd.trim();
+        }
+        return "";
+      }
+
+      function decodeBase64UrlJson(raw) {
+        var b64 = raw.replace(/-/g, "+").replace(/_/g, "/");
+        while (b64.length % 4 !== 0) b64 += "=";
+        var binary = atob(b64);
+        var bytes = new Uint8Array(binary.length);
+        for (var i = 0; i < binary.length; i++) {
+          bytes[i] = binary.charCodeAt(i);
+        }
+        var jsonStr = new TextDecoder("utf-8").decode(bytes);
+        return JSON.parse(jsonStr);
+      }
+
+      function clean(val) {
+        return typeof val === "string" ? val.trim() : "";
+      }
+
+      function showError() {
+        document.getElementById("errorCard").hidden = false;
+        document.getElementById("viewer").hidden = true;
+      }
+
+      var rawD = extractRawD();
+      if (!rawD) { showError(); return; }
+
+      var payload;
+      try {
+        payload = decodeBase64UrlJson(rawD);
+      } catch (e) {
+        showError();
+        return;
+      }
+
+      if (!payload || !Array.isArray(payload.cards) || payload.cards.length === 0) {
+        showError();
+        return;
+      }
+
+      var cards = payload.cards.filter(function (c) {
+        return c && typeof c === "object" && clean(c.name).length > 0;
+      });
+      if (cards.length === 0) { showError(); return; }
+
+      var fromName = clean(payload.from);
+      var note = clean(payload.note);
+      var currentIndex = 0;
+
+      document.getElementById("viewer").hidden = false;
+      document.getElementById("pageTitle").textContent =
+        cards.length > 1 ? "Shared Study Cards" : "Shared Study Card";
+
+      if (note) {
+        var noteBanner = document.getElementById("noteBanner");
+        noteBanner.hidden = false;
+        document.getElementById("noteLabel").textContent =
+          fromName ? ("NOTE FROM " + fromName.toUpperCase()) : "NOTE FROM A FRIEND";
+        document.getElementById("noteText").textContent = "“" + note + "”";
+      }
+
+      var recLabel = fromName ? ("Recommended by " + fromName) : "";
+      var frontRecBadge = document.getElementById("frontRecBadge");
+      var backRecBadge = document.getElementById("backRecBadge");
+      if (recLabel) {
+        frontRecBadge.hidden = false;
+        backRecBadge.hidden = false;
+        document.getElementById("frontRecText").textContent = recLabel;
+        document.getElementById("backRecText").textContent = recLabel;
+        document.getElementById("ctaCaption").textContent =
+          "Keeps “" + recLabel + "” on the card in your cellar.";
+      } else {
+        document.getElementById("ctaCaption").textContent =
+          "Opens in Wine Log so you can save this Study Card to your cellar.";
+      }
+
+      var deepLink = "winelog://study-card?d=" + encodeURIComponent(rawD);
+      var addBtn = document.getElementById("addToCellarBtn");
+      addBtn.setAttribute("href", deepLink);
+      addBtn.addEventListener("click", function (ev) {
+        ev.preventDefault();
+        window.location.href = deepLink;
+        setTimeout(function () {
+          if (document.visibilityState === "visible") {
+            window.location.href = APP_STORE_URL;
+          }
+        }, 1600);
+      });
+
+      var flipCard = document.getElementById("flipCard");
+      function toggleFlip() {
+        flipCard.classList.toggle("is-flipped");
+      }
+      flipCard.addEventListener("click", toggleFlip);
+      flipCard.addEventListener("keydown", function (ev) {
+        if (ev.key === "Enter" || ev.key === " ") {
+          ev.preventDefault();
+          toggleFlip();
+        }
+      });
+
+      function addRow(table, label, value) {
+        if (!value) return;
+        var row = document.createElement("div");
+        row.className = "note-row";
+        var l = document.createElement("span");
+        l.className = "note-row-label";
+        l.textContent = label;
+        var v = document.createElement("span");
+        v.className = "note-row-value";
+        v.textContent = value;
+        row.appendChild(l);
+        row.appendChild(v);
+        table.appendChild(row);
+      }
+
+      function renderCard(idx) {
+        currentIndex = idx;
+        flipCard.classList.remove("is-flipped");
+        var c = cards[idx];
+        var name = clean(c.name);
+        var producer = clean(c.producer);
+        var region = clean(c.region);
+        var country = clean(c.country);
+        var blend = clean(c.blend);
+        var year = clean(c.year);
+        var style = clean(c.style);
+        var alcohol = clean(c.alcohol);
+        var notes = clean(c.notes);
+
+        document.getElementById("frontName").textContent = name;
+        document.getElementById("backName").textContent = name;
+
+        var regionPlace = [region, country].filter(Boolean).join(", ");
+        var subParts = [producer, region || country].filter(Boolean);
+        document.getElementById("frontSub").textContent = subParts.join(" · ");
+
+        var table = document.getElementById("notesTable");
+        table.textContent = "";
+        addRow(table, "Producer", producer);
+        addRow(table, "Region", regionPlace);
+        addRow(table, "Blend", blend);
+        addRow(table, "Year", year);
+        addRow(table, "Style", style);
+        addRow(table, "Alcohol", alcohol);
+
+        var tastingEl = document.getElementById("tastingBlock");
+        if (notes) {
+          tastingEl.hidden = false;
+          tastingEl.textContent = notes;
+        } else {
+          tastingEl.hidden = true;
+          tastingEl.textContent = "";
+        }
+
+        if (cards.length > 1) {
+          document.getElementById("pager").hidden = false;
+          document.getElementById("pagerLabel").textContent =
+            "Study Card " + (idx + 1) + " of " + cards.length;
+          document.getElementById("prevBtn").disabled = idx === 0;
+          document.getElementById("nextBtn").disabled = idx === cards.length - 1;
+          var dotsEl = document.getElementById("pagerDots");
+          dotsEl.textContent = "";
+          for (var i = 0; i < cards.length; i++) {
+            (function (targetIdx) {
+              var dot = document.createElement("button");
+              dot.type = "button";
+              dot.className = "dot" + (targetIdx === idx ? " active" : "");
+              dot.setAttribute("aria-label", "Go to Study Card " + (targetIdx + 1));
+              dot.addEventListener("click", function () { renderCard(targetIdx); });
+              dotsEl.appendChild(dot);
+            })(i);
+          }
+        }
+      }
+
+      document.getElementById("prevBtn").addEventListener("click", function () {
+        if (currentIndex > 0) renderCard(currentIndex - 1);
+      });
+      document.getElementById("nextBtn").addEventListener("click", function () {
+        if (currentIndex < cards.length - 1) renderCard(currentIndex + 1);
+      });
+
+      var touchStartX = null;
+      var scene = document.getElementById("cardScene");
+      scene.addEventListener("touchstart", function (ev) {
+        if (ev.touches.length === 1) touchStartX = ev.touches[0].clientX;
+      }, { passive: true });
+      scene.addEventListener("touchend", function (ev) {
+        if (touchStartX === null || cards.length <= 1) return;
+        var dx = ev.changedTouches[0].clientX - touchStartX;
+        touchStartX = null;
+        if (Math.abs(dx) > 48) {
+          if (dx < 0 && currentIndex < cards.length - 1) renderCard(currentIndex + 1);
+          else if (dx > 0 && currentIndex > 0) renderCard(currentIndex - 1);
+        }
+      }, { passive: true });
+
+      renderCard(0);
+    })();
+  </script>
+</body>
+</html>
