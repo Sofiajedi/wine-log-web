@@ -1,4 +1,4 @@
-const CACHE_NAME = "wine-log-v5";
+const CACHE_NAME = "wine-log-v6";
 const PRECACHE = [
   "./",
   "./index.html",
