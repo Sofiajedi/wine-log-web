@@ -1,6 +1,6 @@
 /* Wine Log web updates — Dec 27, 2026
  * New Wine Log logo in the header, year-round header string of lights, and the latest Wine Log features:
- * Cellar Window, Scan Wine List, Share Wine List, Your Taste DNA, and curved / dim-light label reading.
+ * Cellar Window, Scan Wine List, Share Wine List (recent scanned wine lists), Your Taste DNA, and curved / dim-light label reading.
  * Everything runs on this device; wines stay in this browser's storage.
  */
 (function () {
@@ -1058,7 +1058,7 @@
     wireClose(panel);
   }
 
-  var listState = { lines: [], preview: "", text: "" };
+  var listState = { lines: [], preview: "", text: "", savedId: null, photo: null, fresh: false };
   function renderList(panel) {
     var html = barHTML() + '<h2 class="wl-title">Scan Wine List</h2>' +
       '<p class="wl-lead">Snap a restaurant wine list to see wines you logged as Fan or Not for me, and the best matches for Your Taste DNA.</p>' +
@@ -1073,7 +1073,7 @@
       '<div class="wl-actions"><button type="button" class="secondary-btn full" data-wl-match>Match this wine list</button></div>' +
       "</div>" +
       '<div data-wl-results></div>' +
-      '<p class="wl-note">The wine list is read on this device and isn\'t saved.</p><p class="wl-footer">© 2026 Umbrella App Studio</p>';
+      '<p class="wl-note">Scanned wine lists are read and saved privately on this device, so you can share them with friends anytime.</p><p class="wl-footer">© 2026 Umbrella App Studio</p>';
     panel.innerHTML = html;
     wireClose(panel);
     var status = panel.querySelector(".wl-status");
@@ -1098,6 +1098,15 @@
           prog.hidden = true;
           listState.lines = res.lines;
           listState.text = res.lines.join("\n");
+          listState.savedId = null;
+          listState.fresh = true;
+          compressPhoto(file).then(function (data) {
+            listState.photo = data;
+            if (data && listState.savedId && !listState.fresh) {
+              updateScannedList(listState.savedId, { photo: data });
+              showListResults(panel);
+            }
+          });
           panel.querySelector("#wl-list-text").value = listState.text;
           status.textContent = res.lines.length ? "Read " + res.lines.length + " lines" + (res.info.dim ? " (dim photo brightened)" : "") + "." : "No text could be read. Try a closer photo, or paste the list.";
           showListResults(panel);
@@ -1110,6 +1119,8 @@
     panel.querySelector("[data-wl-match]").addEventListener("click", function () {
       listState.text = panel.querySelector("#wl-list-text").value;
       listState.lines = listState.text.split(/\n/);
+      if (!listState.fresh && !listState.savedId) { listState.photo = null; }
+      listState.fresh = true;
       showListResults(panel);
     });
     if (listState.lines.length) showListResults(panel);
@@ -1120,24 +1131,274 @@
     var profile = tasteProfile(list);
     var matches = matchWineList(listState.lines, list, profile);
     if (!matches.length) { out.innerHTML = '<div class="wl-card wl-empty">No wine lines found yet.</div>'; return; }
+    if (listState.fresh) {
+      var saved = saveScannedList(matches, listState.photo);
+      listState.savedId = saved.id;
+      listState.fresh = false;
+    } else if (listState.savedId && !scannedListById(listState.savedId)) {
+      listState.savedId = null;
+    }
     var picks = topPalatePicks(matches, 3);
     var html = "";
     if (picks.length) {
-      html += '<div class="wl-card"><h3 class="wl-card-title">✦ Top picks for your palate</h3>' + picks.map(function (m) {
-        return '<div class="wl-pick"><strong>' + esc(m.line) + '</strong><p class="wl-small">' + esc(m.reasons.join(" · ") || "Fits Your Taste DNA") + "</p></div>";
+      html += '<div class="wl-card"><h3 class="wl-card-title">\u2726 Top picks for your palate</h3>' + picks.map(function (m) {
+        return '<div class="wl-pick"><strong>' + esc(m.line) + '</strong><p class="wl-small">' + esc(m.reasons.join(" \u00B7 ") || "Fits Your Taste DNA") + "</p></div>";
       }).join("") + "</div>";
     } else if (profile.isEmpty) {
-      html += '<div class="wl-card"><h3 class="wl-card-title">✦ Top picks for your palate</h3><p class="wl-small">Mark a few wines as Fan, or rate them 4–5 stars, and Your Taste DNA will suggest picks here.</p></div>';
+      html += '<div class="wl-card"><h3 class="wl-card-title">\u2726 Top picks for your palate</h3><p class="wl-small">Mark a few wines as Fan, or rate them 4\u20135 stars, and Your Taste DNA will suggest picks here.</p></div>';
+    }
+    var record = listState.savedId ? scannedListById(listState.savedId) : null;
+    if (record) {
+      html += '<div class="wl-card wl-saved-scan"><div><strong>Scanned wine list</strong><p class="wl-small">' + record.lines.length + " " + (record.lines.length === 1 ? "wine" : "wines") + ' read on this device</p></div><span class="wl-badge logged">\u2713 Saved</span></div>';
+      html += '<div class="wl-card">' + scannedEditorHTML(record, "On this wine list", "Share Wine List", "Shares the wines you checked, plus your note and restaurant.") + "</div>";
+      out.innerHTML = html;
+      wireScannedEditor(out, record, "On this wine list");
+      return;
     }
     html += '<p class="wl-kicker" style="margin:12px 2px 6px">On this wine list</p>';
     sortedForDisplay(matches).forEach(function (m) {
       html += '<div class="wl-card wl-line"><div><div class="wl-line-text">' + esc(m.line) + "</div>" +
-        (m.wine ? '<p class="wl-small">Matches your log: ' + esc(m.wine.name) + "</p>" : m.reasons.length ? '<p class="wl-small">' + esc(m.reasons.join(" · ")) + "</p>" : "") +
+        (m.wine ? '<p class="wl-small">Matches your log: ' + esc(m.wine.name) + "</p>" : m.reasons.length ? '<p class="wl-small">' + esc(m.reasons.join(" \u00B7 ")) + "</p>" : "") +
         "</div>" + (KIND_BADGE[m.kind] ? '<span class="wl-badge ' + m.kind + '">' + KIND_BADGE[m.kind] + "</span>" : "") + "</div>";
     });
     out.innerHTML = html;
   }
 
+
+  // ---------------------------------------------------------------- Recent Scanned Wine Lists (saved privately in this browser)
+  var SCANNED_KEY = "winelog.scannedWineLists.v1";
+  var MAX_SCANNED = 40;
+  var BADGE_TEXT = { fan: "Fan", notForMe: "Not for me", logged: "In your log", palateMatch: "Palate match" };
+  function scannedLists() {
+    var list = readJSON(SCANNED_KEY, []);
+    if (!Array.isArray(list)) return [];
+    return list.filter(function (s) { return s && typeof s === "object" && Array.isArray(s.lines); })
+      .sort(function (a, b) { return (b.scannedAt || 0) - (a.scannedAt || 0); });
+  }
+  function writeScannedLists(list) {
+    var trimmed = list.slice().sort(function (a, b) { return (b.scannedAt || 0) - (a.scannedAt || 0); }).slice(0, MAX_SCANNED);
+    try {
+      localStorage.setItem(SCANNED_KEY, JSON.stringify(trimmed));
+      return true;
+    } catch (e) {
+      // Storage full: drop the saved photos of older scans, then the oldest scans, and try again.
+      for (var i = 1; i < trimmed.length; i++) trimmed[i].photo = null;
+      for (var n = 0; n < 6; n++) {
+        try { localStorage.setItem(SCANNED_KEY, JSON.stringify(trimmed)); return true; } catch (e2) { trimmed.pop(); }
+      }
+      return false;
+    }
+  }
+  function scannedListById(id) {
+    return scannedLists().filter(function (s) { return s.id === id; })[0] || null;
+  }
+  function saveScannedList(matches, photo) {
+    var record = {
+      id: "scan-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 8),
+      scannedAt: Date.now(),
+      restaurant: "",
+      note: "",
+      photo: photo || null,
+      lines: matches.map(function (m, i) {
+        return {
+          line: m.line,
+          kind: m.kind || "none",
+          matchedWineName: m.wine ? String(m.wine.name || "") : "",
+          reasons: Array.isArray(m.reasons) ? m.reasons : [],
+          palateScore: m.palateScore || 0,
+          position: typeof m.position === "number" ? m.position : i
+        };
+      })
+    };
+    var all = scannedLists();
+    all.unshift(record);
+    if (!writeScannedLists(all) && record.photo) {
+      record.photo = null;
+      writeScannedLists(all);
+    }
+    return record;
+  }
+  function updateScannedList(id, fields) {
+    var all = scannedLists();
+    all.forEach(function (s) {
+      if (s.id !== id) return;
+      Object.keys(fields).forEach(function (k) { s[k] = fields[k]; });
+    });
+    writeScannedLists(all);
+  }
+  function deleteScannedList(id) {
+    writeScannedLists(scannedLists().filter(function (s) { return s.id !== id; }));
+  }
+  function compressPhoto(file) {
+    return loadBitmap(file).then(function (bmp) {
+      var w = bmp.width, h = bmp.height;
+      var scale = Math.min(1, 1200 / Math.max(w, h));
+      var c = document.createElement("canvas");
+      c.width = Math.max(1, Math.round(w * scale));
+      c.height = Math.max(1, Math.round(h * scale));
+      var ctx = c.getContext("2d");
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, c.width, c.height);
+      ctx.drawImage(bmp, 0, 0, c.width, c.height);
+      if (bmp.close) bmp.close();
+      return c.toDataURL("image/jpeg", 0.62);
+    }).catch(function () { return null; });
+  }
+  function dataURLToFile(dataURL, name) {
+    try {
+      var parts = dataURL.split(",");
+      var mime = (parts[0].match(/data:([^;]+)/) || [])[1] || "image/jpeg";
+      var bin = atob(parts[1]);
+      var bytes = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return new File([bytes], name, { type: mime });
+    } catch (e) { return null; }
+  }
+  function scannedTitle(s) {
+    var r = String(s.restaurant || "").trim();
+    return r || "Scanned Wine List";
+  }
+  function scannedDateLabel(ts) {
+    var d = new Date(ts || Date.now()), now = new Date();
+    var time = d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+    var day = function (x) { return new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime(); };
+    var diff = Math.round((day(now) - day(d)) / 86400000);
+    if (diff === 0) return "Today, " + time;
+    if (diff === 1) return "Yesterday, " + time;
+    return d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+  }
+  function scannedSummary(s) {
+    var n = s.lines.length;
+    var picks = s.lines.filter(function (l) { return l.kind === "palateMatch" || l.kind === "fan"; }).length;
+    var text = n + " " + (n === 1 ? "wine" : "wines");
+    if (picks) text += " \u00B7 " + picks + " palate " + (picks === 1 ? "pick" : "picks");
+    return text;
+  }
+  function scannedDisplayOrder(lines) {
+    return lines.slice().sort(function (a, b) {
+      var ra = rankKind(a.kind), rb = rankKind(b.kind);
+      if (ra !== rb) return ra - rb;
+      if ((a.palateScore || 0) !== (b.palateScore || 0)) return (b.palateScore || 0) - (a.palateScore || 0);
+      return a.position - b.position;
+    });
+  }
+  function formatScannedShare(record, selected, restaurant, note) {
+    var chosen = record.lines.filter(function (l) { return selected[l.position]; })
+      .sort(function (a, b) { return a.position - b.position; });
+    var r = String(restaurant == null ? record.restaurant || "" : restaurant).trim();
+    var n = String(note == null ? record.note || "" : note).trim();
+    var out = ["Share Wine List", r ? "Wine list from " + r : "A wine list I scanned", ""];
+    chosen.forEach(function (l, i) {
+      out.push((i + 1) + ". " + l.line + (BADGE_TEXT[l.kind] ? " (" + BADGE_TEXT[l.kind] + ")" : ""));
+    });
+    if (n) { out.push(""); out.push("Note: " + n); }
+    out.push("");
+    out.push("Get Wine Log on iPhone: https://apps.apple.com/app/id6841693023");
+    out.push("Android / web: https://sofiajedi.github.io/wine-log-web/");
+    return out.join("\n");
+  }
+
+  // Selection editor for one saved scanned wine list: checkboxes, Select All / Clear, restaurant, note, photo toggle, share.
+  function scannedEditorHTML(record, heading, buttonLabel, caption) {
+    var selectedCount = record.lines.length;
+    var html = '<div class="wl-scan-editor" data-wl-editor="' + esc(record.id) + '">' +
+      '<label class="wl-share-note-label" for="wl-scan-restaurant-' + esc(record.id) + '">Restaurant (optional)</label>' +
+      '<input id="wl-scan-restaurant-' + esc(record.id) + '" class="wl-input wl-scan-restaurant" type="text" placeholder="Restaurant name" value="' + esc(record.restaurant || "") + '" data-wl-scan-restaurant>' +
+      '<div class="wl-share-toolbar" style="margin-top:12px"><span class="wl-kicker" data-wl-scan-count>' + esc(heading) + ' \u00B7 ' + selectedCount + ' of ' + record.lines.length + ' selected</span>' +
+      '<span><button type="button" class="wl-text-btn" data-wl-scan-all>Select All</button> \u00B7 <button type="button" class="wl-text-btn" data-wl-scan-clear>Clear</button></span></div>';
+    scannedDisplayOrder(record.lines).forEach(function (l) {
+      var sub = l.matchedWineName && l.kind !== "none" ? "Matches your log: " + l.matchedWineName : (l.kind === "palateMatch" && l.reasons && l.reasons.length ? l.reasons.join(" \u00B7 ") : "");
+      html += '<label class="wl-share-row wl-scan-line selected" data-kind="' + esc(l.kind) + '">' +
+        '<input type="checkbox" checked data-wl-scan-pos="' + l.position + '">' +
+        '<span class="wl-share-check" aria-hidden="true"></span>' +
+        '<span class="wl-share-meta"><strong' + (l.kind === "notForMe" ? ' style="text-decoration:line-through;color:#8a6a55"' : "") + '>' + esc(l.line) + "</strong>" +
+        (sub ? '<span class="wl-small">' + esc(sub) + "</span>" : "") + "</span>" +
+        (KIND_BADGE[l.kind] ? '<span class="wl-badge ' + esc(l.kind) + '">' + KIND_BADGE[l.kind] + "</span>" : "") +
+        "</label>";
+    });
+    html += '<label class="wl-share-note-label" for="wl-scan-note-' + esc(record.id) + '" style="margin-top:12px">Add a quick note (optional)</label>' +
+      '<textarea id="wl-scan-note-' + esc(record.id) + '" class="wl-textarea wl-share-note" rows="2" placeholder="Add a quick note (optional)..." data-wl-scan-note>' + esc(record.note || "") + "</textarea>";
+    if (record.photo) {
+      html += '<label class="wl-scan-photo-toggle"><input type="checkbox" checked data-wl-scan-photo> <span>Include scanned photo</span></label>' +
+        '<div class="wl-preview wl-scan-photo-preview"><img src="' + esc(record.photo) + '" alt="Scanned wine list photo"></div>';
+    }
+    html += '<div class="wl-actions">' +
+      '<button type="button" class="primary-btn full" data-wl-scan-share>\u2197 ' + esc(buttonLabel) + "</button>" +
+      '<button type="button" class="secondary-btn full" data-wl-scan-copy>Copy wine list</button>' +
+      "</div>" +
+      '<p class="wl-note" style="text-align:center" data-wl-scan-caption>' + esc(caption) + "</p>" +
+      '<p class="wl-status" data-wl-scan-status role="status"></p></div>';
+    return html;
+  }
+  function wireScannedEditor(panel, record, heading) {
+    var editor = panel.querySelector('[data-wl-editor="' + record.id + '"]');
+    if (!editor) return;
+    var selected = {};
+    record.lines.forEach(function (l) { selected[l.position] = true; });
+    function count() { return record.lines.filter(function (l) { return selected[l.position]; }).length; }
+    function refresh() {
+      var c = count();
+      editor.querySelector("[data-wl-scan-count]").textContent = heading + " \u00B7 " + c + " of " + record.lines.length + " selected";
+      editor.querySelectorAll("[data-wl-scan-pos]").forEach(function (box) {
+        box.checked = !!selected[box.getAttribute("data-wl-scan-pos")];
+        box.closest(".wl-share-row").classList.toggle("selected", box.checked);
+      });
+      editor.querySelector("[data-wl-scan-share]").disabled = c === 0;
+      editor.querySelector("[data-wl-scan-copy]").disabled = c === 0;
+      captionEl.textContent = c === 0 ? "Check at least one wine to share." : captionEl.getAttribute("data-default") || "";
+    }
+    var captionEl = editor.querySelector("[data-wl-scan-caption]");
+    captionEl.setAttribute("data-default", captionEl.textContent);
+    function setStatus(msg) { editor.querySelector("[data-wl-scan-status]").textContent = msg; }
+    editor.addEventListener("change", function (e) {
+      var box = e.target.closest("[data-wl-scan-pos]");
+      if (!box) return;
+      var pos = box.getAttribute("data-wl-scan-pos");
+      if (box.checked) selected[pos] = true; else delete selected[pos];
+      refresh();
+    });
+    editor.querySelector("[data-wl-scan-all]").addEventListener("click", function () {
+      record.lines.forEach(function (l) { selected[l.position] = true; });
+      refresh();
+    });
+    editor.querySelector("[data-wl-scan-clear]").addEventListener("click", function () {
+      selected = {};
+      refresh();
+    });
+    var restaurantInput = editor.querySelector("[data-wl-scan-restaurant]");
+    var noteInput = editor.querySelector("[data-wl-scan-note]");
+    restaurantInput.addEventListener("input", function () { updateScannedList(record.id, { restaurant: restaurantInput.value }); });
+    noteInput.addEventListener("input", function () { updateScannedList(record.id, { note: noteInput.value }); });
+    function currentText() { return formatScannedShare(record, selected, restaurantInput.value, noteInput.value); }
+    function wantsPhoto() {
+      var t = editor.querySelector("[data-wl-scan-photo]");
+      return !!(t && t.checked && record.photo);
+    }
+    editor.querySelector("[data-wl-scan-copy]").addEventListener("click", function () {
+      if (!count()) { setStatus("Check at least one wine first."); return; }
+      copyText(currentText()).then(function () { setStatus("Wine list copied. Paste it to share with friends."); })
+        .catch(function () { setStatus("Could not copy the wine list. Please try again."); });
+    });
+    editor.querySelector("[data-wl-scan-share]").addEventListener("click", function () {
+      if (!count()) { setStatus("Check at least one wine first."); return; }
+      var text = currentText();
+      var fallbackCopy = function () {
+        copyText(text).then(function () { setStatus("Sharing is not available here, so the wine list was copied instead."); })
+          .catch(function () { setStatus("Could not share the wine list. Try Copy wine list."); });
+      };
+      if (!navigator.share) { fallbackCopy(); return; }
+      var payload = { title: "Share Wine List", text: text };
+      if (wantsPhoto()) {
+        var file = dataURLToFile(record.photo, "scanned-wine-list.jpg");
+        if (file && navigator.canShare && navigator.canShare({ files: [file] })) payload.files = [file];
+      }
+      navigator.share(payload).then(function () { setStatus("Wine list shared."); }).catch(function (err) {
+        if (err && err.name === "AbortError") return;
+        fallbackCopy();
+      });
+    });
+    refresh();
+  }
 
   // ---------------------------------------------------------------- Share Wine List
   var shareSelected = {};
@@ -1205,112 +1466,56 @@
       ta.remove();
     });
   }
+  var shareScanSelectedId = null;
+  var shareScanEditing = false;
   function renderShare(panel) {
-    var list = shareBottles();
-    shareSelected = {};
+    var scans = scannedLists();
+    if (shareScanSelectedId && !scans.some(function (x) { return x.id === shareScanSelectedId; })) shareScanSelectedId = null;
+    if (!shareScanSelectedId && scans.length) shareScanSelectedId = scans[0].id;
     var html = barHTML() +
       '<h2 class="wl-title">Share Wine List</h2>' +
-      '<p class="wl-lead">Pick bottles from your Private Wine Log Cellar, add an optional note, and share them with friends.</p>';
-    if (!list.length) {
-      html += '<div class="wl-card wl-empty">No bottles in your Private Wine Log Cellar yet. Log a wine, then come back to share it.</div>';
-      panel.innerHTML = html;
-      wireClose(panel);
-      return;
+      '<div class="wl-actions"><button type="button" class="primary-btn full" data-wl-scan-new>\u25A3 Scan a New Wine List</button></div>' +
+      '<p class="wl-note" style="text-align:center">Every wine list you scan is saved here automatically, so you can share it with friends anytime.</p>' +
+      '<div class="wl-share-toolbar" style="margin-top:12px"><span class="wl-kicker">Recent Scanned Wine Lists</span>' +
+      (scans.length ? '<button type="button" class="wl-text-btn" data-wl-scan-edit>' + (shareScanEditing ? "Done" : "Edit") + "</button>" : "") + "</div>";
+    if (!scans.length) {
+      html += '<div class="wl-card wl-empty"><strong>No scanned wine lists yet</strong><p class="wl-small">Tap Scan a New Wine List. Each wine list you scan is saved privately on this device.</p></div>';
+    } else {
+      html += '<div class="wl-card wl-scan-recent">';
+      scans.forEach(function (x) {
+        var sel = x.id === shareScanSelectedId;
+        html += '<div class="wl-scan-recent-row' + (sel ? " selected" : "") + '">' +
+          '<button type="button" class="wl-scan-recent-btn" data-wl-scan-pick="' + esc(x.id) + '" aria-pressed="' + (sel ? "true" : "false") + '">' +
+          '<span class="wl-scan-recent-icon" aria-hidden="true">\u2630</span>' +
+          '<span class="wl-share-meta"><strong>' + esc(scannedTitle(x)) + '</strong><span class="wl-small">' + esc(scannedDateLabel(x.scannedAt) + " \u00B7 " + scannedSummary(x)) + "</span></span>" +
+          (shareScanEditing ? "" : '<span class="wl-scan-recent-mark" aria-hidden="true">' + (sel ? "\u2713" : "\u203A") + "</span>") +
+          "</button>" +
+          (shareScanEditing ? '<button type="button" class="wl-text-btn" data-wl-scan-delete="' + esc(x.id) + '" aria-label="Delete ' + esc(scannedTitle(x)) + '">Delete</button>' : "") +
+          "</div>";
+      });
+      html += "</div>";
+      var record = scans.filter(function (x) { return x.id === shareScanSelectedId; })[0];
+      if (record) {
+        html += scannedEditorHTML(record, scannedTitle(record), "Share with Friends", "Opens the share sheet: Messages, Mail, WhatsApp, and more.");
+      }
     }
-    html += '<div class="wl-share-toolbar"><span class="wl-kicker" data-wl-share-count>0 selected</span>' +
-      '<button type="button" class="wl-text-btn" data-wl-share-all>Select All</button></div>' +
-      '<div class="wl-card wl-share-list" data-wl-share-list></div>' +
-      '<label class="wl-share-note-label" for="wl-share-note">Add a quick note (optional)</label>' +
-      '<textarea id="wl-share-note" class="wl-textarea wl-share-note" rows="3" placeholder="Add a quick note (optional)..."></textarea>' +
-      '<div class="wl-actions">' +
-      '<button type="button" class="primary-btn full" data-wl-share-send>Share with friends</button>' +
-      '<button type="button" class="secondary-btn full" data-wl-share-copy>Copy wine list</button>' +
-      '</div>' +
-      '<p class="wl-status" data-wl-share-status role="status"></p>';
+    html += '<p class="wl-note" style="text-align:center">Scanned wine lists are saved privately on this device.</p><p class="wl-footer">\u00A9 2026 Umbrella App Studio</p>';
     panel.innerHTML = html;
     wireClose(panel);
-
-    var listBox = panel.querySelector("[data-wl-share-list]");
-    list.forEach(function (b) {
-      var id = String(b.id);
-      var sub = [b.producer, b.region].filter(function (x) { return String(x || "").trim(); }).join(" · ");
-      var vintage = b.vintage ? " · " + esc(b.vintage) : "";
-      var row = el('<label class="wl-share-row">' +
-        '<input type="checkbox" data-wl-share-id="' + esc(id) + '">' +
-        '<span class="wl-share-check" aria-hidden="true"></span>' +
-        '<span class="wl-share-meta"><strong>' + esc(b.name || "Wine") + '</strong>' +
-        (sub || b.vintage ? '<span class="wl-small">' + esc(sub) + vintage + "</span>" : "") +
-        "</span></label>");
-      listBox.appendChild(row);
+    panel.querySelector("[data-wl-scan-new]").addEventListener("click", function () {
+      listState = { lines: [], preview: "", text: "", savedId: null, photo: null, fresh: false };
+      openPanel("list");
     });
-
-    function refresh() {
-      var chosen = selectedShareBottles(list);
-      var count = panel.querySelector("[data-wl-share-count]");
-      count.textContent = chosen.length + " selected";
-      var allBtn = panel.querySelector("[data-wl-share-all]");
-      var allOn = chosen.length === list.length && list.length > 0;
-      allBtn.textContent = allOn ? "Clear All" : "Select All";
-      panel.querySelectorAll("[data-wl-share-id]").forEach(function (box) {
-        box.checked = !!shareSelected[box.getAttribute("data-wl-share-id")];
-        box.closest(".wl-share-row").classList.toggle("selected", box.checked);
-      });
-      panel.querySelector("[data-wl-share-send]").disabled = chosen.length === 0;
-      panel.querySelector("[data-wl-share-copy]").disabled = chosen.length === 0;
-    }
-    listBox.addEventListener("change", function (e) {
-      var box = e.target.closest("[data-wl-share-id]");
-      if (!box) return;
-      var id = box.getAttribute("data-wl-share-id");
-      if (box.checked) shareSelected[id] = true;
-      else delete shareSelected[id];
-      refresh();
+    var editBtn = panel.querySelector("[data-wl-scan-edit]");
+    if (editBtn) editBtn.addEventListener("click", function () { shareScanEditing = !shareScanEditing; renderShare(panel); });
+    panel.querySelectorAll("[data-wl-scan-pick]").forEach(function (btn) {
+      btn.addEventListener("click", function () { shareScanSelectedId = btn.getAttribute("data-wl-scan-pick"); renderShare(panel); });
     });
-    panel.querySelector("[data-wl-share-all]").addEventListener("click", function () {
-      var chosen = selectedShareBottles(list);
-      var allOn = chosen.length === list.length;
-      shareSelected = {};
-      if (!allOn) list.forEach(function (b) { shareSelected[String(b.id)] = true; });
-      refresh();
+    panel.querySelectorAll("[data-wl-scan-delete]").forEach(function (btn) {
+      btn.addEventListener("click", function () { deleteScannedList(btn.getAttribute("data-wl-scan-delete")); renderShare(panel); });
     });
-    function currentText() {
-      var note = panel.querySelector("#wl-share-note").value;
-      return formatShareList(selectedShareBottles(list), note);
-    }
-    function setStatus(msg) {
-      panel.querySelector("[data-wl-share-status]").textContent = msg;
-    }
-    panel.querySelector("[data-wl-share-copy]").addEventListener("click", function () {
-      if (!selectedShareBottles(list).length) { setStatus("Select at least one bottle first."); return; }
-      copyText(currentText()).then(function () {
-        setStatus("Wine list copied. Paste it to share with friends.");
-      }).catch(function () {
-        setStatus("Could not copy the wine list. Please try again.");
-      });
-    });
-    panel.querySelector("[data-wl-share-send]").addEventListener("click", function () {
-      if (!selectedShareBottles(list).length) { setStatus("Select at least one bottle first."); return; }
-      var text = currentText();
-      if (navigator.share) {
-        navigator.share({ title: "Share Wine List", text: text }).then(function () {
-          setStatus("Wine list shared.");
-        }).catch(function (err) {
-          if (err && err.name === "AbortError") return;
-          copyText(text).then(function () {
-            setStatus("Sharing is not available here, so the wine list was copied instead.");
-          }).catch(function () {
-            setStatus("Could not share the wine list. Try Copy wine list.");
-          });
-        });
-      } else {
-        copyText(text).then(function () {
-          setStatus("Sharing is not available here, so the wine list was copied instead.");
-        }).catch(function () {
-          setStatus("Could not copy the wine list. Please try again.");
-        });
-      }
-    });
-    refresh();
+    var record2 = scans.filter(function (x) { return x.id === shareScanSelectedId; })[0];
+    if (record2) wireScannedEditor(panel, record2, scannedTitle(record2));
   }
 
   // ---------------------------------------------------------------- cellar window reminders (checked when Wine Log opens)
@@ -1385,6 +1590,7 @@
   window.WineLogUpdates = {
     assess: assess, tasteProfile: tasteProfile, matchWineList: matchWineList, topPalatePicks: topPalatePicks,
     sortedForDisplay: sortedForDisplay, parseLabel: parseLabel, mergePasses: mergePasses, lightingStats: lightingStats,
-    brighten: brighten, bottles: bottles, readPhoto: readPhoto
+    brighten: brighten, bottles: bottles, readPhoto: readPhoto,
+    scannedLists: scannedLists, formatScannedShare: formatScannedShare, saveScannedList: saveScannedList
   };
 })();
