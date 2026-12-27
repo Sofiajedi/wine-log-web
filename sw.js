@@ -1,4 +1,4 @@
-const CACHE_NAME = "wine-log-v2";
+const CACHE_NAME = "wine-log-v3";
 const PRECACHE = [
   "./",
   "./index.html",
@@ -11,6 +11,11 @@ const PRECACHE = [
   "./icons/icon-192-maskable.png",
   "./icons/icon-512-maskable.png",
   "./icons/apple-touch-icon.png",
+  "./icons/logo-192.png",
+  "./assets/index-CKuUmiLi.js",
+  "./assets/index-BnOCaoJY.css",
+  "./assets/winelog-updates-2026-12-27.js",
+  "./assets/winelog-updates-2026-12-27.css",
   "./audio/vineyard_piano.m4a",
   "./audio/cellar_jazz.m4a",
   "./audio/vineyard_nature.m4a",
