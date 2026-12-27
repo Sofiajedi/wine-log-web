@@ -1,6 +1,6 @@
 /* Wine Log web updates — Dec 27, 2026
  * New Wine Log logo in the header, year-round header string of lights, and the latest Wine Log features:
- * Cellar Window, Scan Wine List, Your Taste DNA, and curved / dim-light label reading.
+ * Cellar Window, Scan Wine List, Share Wine List, Your Taste DNA, and curved / dim-light label reading.
  * Everything runs on this device; wines stay in this browser's storage.
  */
 (function () {
@@ -762,6 +762,7 @@
       var tools = el('<div class="wl-tools" role="group" aria-label="Wine Log features">' +
         '<button type="button" class="wl-tool" data-wl-open="drink"><span class="wl-tool-icon" aria-hidden="true">🍷</span><strong>Cellar Window</strong><span class="wl-tool-sub" data-wl-drink-sub></span></button>' +
         '<button type="button" class="wl-tool" data-wl-open="list"><span class="wl-tool-icon" aria-hidden="true">📋</span><strong>Scan Wine List</strong><span class="wl-tool-sub">Restaurant lists</span></button>' +
+        '<button type="button" class="wl-tool" data-wl-open="share"><span class="wl-tool-icon" aria-hidden="true">↗</span><strong>Share Wine List</strong><span class="wl-tool-sub">Share with friends</span></button>' +
         '<button type="button" class="wl-tool" data-wl-open="dna"><span class="wl-tool-icon" aria-hidden="true">✦</span><strong>Your Taste DNA</strong><span class="wl-tool-sub" data-wl-dna-sub></span></button>' +
         "</div>");
       section.insertBefore(tools, section.firstChild);
@@ -966,6 +967,7 @@
     var panel = overlay.querySelector(".wl-panel");
     if (kind === "drink") renderDrink(panel);
     else if (kind === "dna") renderDNA(panel);
+    else if (kind === "share") renderShare(panel);
     else renderList(panel);
     var close = panel.querySelector(".wl-close");
     if (close) close.focus();
@@ -1134,6 +1136,181 @@
         "</div>" + (KIND_BADGE[m.kind] ? '<span class="wl-badge ' + m.kind + '">' + KIND_BADGE[m.kind] + "</span>" : "") + "</div>";
     });
     out.innerHTML = html;
+  }
+
+
+  // ---------------------------------------------------------------- Share Wine List
+  var shareSelected = {};
+  function shareBottles() {
+    var list = bottles();
+    if (list.length) return list;
+    var rows = document.querySelectorAll(".bottle-row");
+    var out = [];
+    rows.forEach(function (row, i) {
+      var name = ((row.querySelector("h3") || {}).textContent || "").trim();
+      var muted = ((row.querySelector(".muted") || {}).textContent || "").trim();
+      var parts = muted.split(" · ");
+      if (!name) return;
+      out.push({
+        id: "row-" + i + "-" + name,
+        name: name,
+        producer: (parts[0] || "").trim(),
+        region: parts.slice(1).join(" · ").trim()
+      });
+    });
+    return out;
+  }
+  function bottleLine(b, index) {
+    var title = [b.producer, b.name].filter(function (x) { return String(x || "").trim(); }).join(" — ");
+    if (b.vintage) title += " (" + String(b.vintage).trim() + ")";
+    var bits = [];
+    if (b.region) bits.push(String(b.region).trim());
+    if (b.grape) bits.push(String(b.grape).trim());
+    if (b.style) bits.push(String(b.style).trim());
+    if (b.verdict) bits.push(String(b.verdict).trim());
+    if (b.rating) bits.push(String(b.rating) + "/5");
+    var line = (index + 1) + ". " + (title || "Wine");
+    if (bits.length) line += "\n   " + bits.join(" · ");
+    return line;
+  }
+  function formatShareList(list, note) {
+    var lines = ["Share Wine List", "From my Private Wine Log Cellar", ""];
+    list.forEach(function (b, i) { lines.push(bottleLine(b, i)); });
+    var n = String(note || "").trim();
+    if (n) { lines.push(""); lines.push("Note: " + n); }
+    lines.push("");
+    lines.push("Get Wine Log on iPhone: https://apps.apple.com/app/id6841693023");
+    lines.push("Android / web: https://sofiajedi.github.io/wine-log-web/");
+    return lines.join("\n");
+  }
+  function selectedShareBottles(list) {
+    return list.filter(function (b) { return shareSelected[String(b.id)]; });
+  }
+  function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text);
+    }
+    return new Promise(function (resolve, reject) {
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.left = "-9999px";
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        if (document.execCommand("copy")) resolve();
+        else reject(new Error("copy failed"));
+      } catch (e) { reject(e); }
+      ta.remove();
+    });
+  }
+  function renderShare(panel) {
+    var list = shareBottles();
+    shareSelected = {};
+    var html = barHTML() +
+      '<h2 class="wl-title">Share Wine List</h2>' +
+      '<p class="wl-lead">Pick bottles from your Private Wine Log Cellar, add an optional note, and share them with friends.</p>';
+    if (!list.length) {
+      html += '<div class="wl-card wl-empty">No bottles in your Private Wine Log Cellar yet. Log a wine, then come back to share it.</div>';
+      panel.innerHTML = html;
+      wireClose(panel);
+      return;
+    }
+    html += '<div class="wl-share-toolbar"><span class="wl-kicker" data-wl-share-count>0 selected</span>' +
+      '<button type="button" class="wl-text-btn" data-wl-share-all>Select All</button></div>' +
+      '<div class="wl-card wl-share-list" data-wl-share-list></div>' +
+      '<label class="wl-share-note-label" for="wl-share-note">Add a quick note (optional)</label>' +
+      '<textarea id="wl-share-note" class="wl-textarea wl-share-note" rows="3" placeholder="Add a quick note (optional)..."></textarea>' +
+      '<div class="wl-actions">' +
+      '<button type="button" class="primary-btn full" data-wl-share-send>Share with friends</button>' +
+      '<button type="button" class="secondary-btn full" data-wl-share-copy>Copy wine list</button>' +
+      '</div>' +
+      '<p class="wl-status" data-wl-share-status role="status"></p>';
+    panel.innerHTML = html;
+    wireClose(panel);
+
+    var listBox = panel.querySelector("[data-wl-share-list]");
+    list.forEach(function (b) {
+      var id = String(b.id);
+      var sub = [b.producer, b.region].filter(function (x) { return String(x || "").trim(); }).join(" · ");
+      var vintage = b.vintage ? " · " + esc(b.vintage) : "";
+      var row = el('<label class="wl-share-row">' +
+        '<input type="checkbox" data-wl-share-id="' + esc(id) + '">' +
+        '<span class="wl-share-check" aria-hidden="true"></span>' +
+        '<span class="wl-share-meta"><strong>' + esc(b.name || "Wine") + '</strong>' +
+        (sub || b.vintage ? '<span class="wl-small">' + esc(sub) + vintage + "</span>" : "") +
+        "</span></label>");
+      listBox.appendChild(row);
+    });
+
+    function refresh() {
+      var chosen = selectedShareBottles(list);
+      var count = panel.querySelector("[data-wl-share-count]");
+      count.textContent = chosen.length + " selected";
+      var allBtn = panel.querySelector("[data-wl-share-all]");
+      var allOn = chosen.length === list.length && list.length > 0;
+      allBtn.textContent = allOn ? "Clear All" : "Select All";
+      panel.querySelectorAll("[data-wl-share-id]").forEach(function (box) {
+        box.checked = !!shareSelected[box.getAttribute("data-wl-share-id")];
+        box.closest(".wl-share-row").classList.toggle("selected", box.checked);
+      });
+      panel.querySelector("[data-wl-share-send]").disabled = chosen.length === 0;
+      panel.querySelector("[data-wl-share-copy]").disabled = chosen.length === 0;
+    }
+    listBox.addEventListener("change", function (e) {
+      var box = e.target.closest("[data-wl-share-id]");
+      if (!box) return;
+      var id = box.getAttribute("data-wl-share-id");
+      if (box.checked) shareSelected[id] = true;
+      else delete shareSelected[id];
+      refresh();
+    });
+    panel.querySelector("[data-wl-share-all]").addEventListener("click", function () {
+      var chosen = selectedShareBottles(list);
+      var allOn = chosen.length === list.length;
+      shareSelected = {};
+      if (!allOn) list.forEach(function (b) { shareSelected[String(b.id)] = true; });
+      refresh();
+    });
+    function currentText() {
+      var note = panel.querySelector("#wl-share-note").value;
+      return formatShareList(selectedShareBottles(list), note);
+    }
+    function setStatus(msg) {
+      panel.querySelector("[data-wl-share-status]").textContent = msg;
+    }
+    panel.querySelector("[data-wl-share-copy]").addEventListener("click", function () {
+      if (!selectedShareBottles(list).length) { setStatus("Select at least one bottle first."); return; }
+      copyText(currentText()).then(function () {
+        setStatus("Wine list copied. Paste it to share with friends.");
+      }).catch(function () {
+        setStatus("Could not copy the wine list. Please try again.");
+      });
+    });
+    panel.querySelector("[data-wl-share-send]").addEventListener("click", function () {
+      if (!selectedShareBottles(list).length) { setStatus("Select at least one bottle first."); return; }
+      var text = currentText();
+      if (navigator.share) {
+        navigator.share({ title: "Share Wine List", text: text }).then(function () {
+          setStatus("Wine list shared.");
+        }).catch(function (err) {
+          if (err && err.name === "AbortError") return;
+          copyText(text).then(function () {
+            setStatus("Sharing is not available here, so the wine list was copied instead.");
+          }).catch(function () {
+            setStatus("Could not share the wine list. Try Copy wine list.");
+          });
+        });
+      } else {
+        copyText(text).then(function () {
+          setStatus("Sharing is not available here, so the wine list was copied instead.");
+        }).catch(function () {
+          setStatus("Could not copy the wine list. Please try again.");
+        });
+      }
+    });
+    refresh();
   }
 
   // ---------------------------------------------------------------- cellar window reminders (checked when Wine Log opens)

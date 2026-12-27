@@ -93,3 +93,17 @@
 .wl-banner{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(80px + env(safe-area-inset-bottom));z-index:70;width:min(calc(100% - 24px),406px);background:var(--card);border:1px solid var(--gold);border-radius:16px;padding:10px 12px;box-shadow:0 10px 30px #2a1a1133;display:flex;gap:10px;align-items:flex-start}
 .wl-banner p{margin:0;font-size:.86rem;color:var(--espresso);flex:1}
 .wl-footer{text-align:center;color:#8a6a55;font-size:.74rem;margin:14px 0 0}
+
+.wl-share-toolbar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 2px 8px}
+.wl-text-btn{border:0;background:transparent;color:#8a6a2a;font:inherit;font-weight:700;cursor:pointer;padding:4px 2px}
+.wl-share-list{padding:4px 8px}
+.wl-share-row{display:grid;grid-template-columns:28px 1fr;gap:10px;align-items:center;padding:10px 6px;border-top:1px solid #c9a24e40;cursor:pointer;position:relative}
+.wl-share-row:first-child{border-top:0}
+.wl-share-row input{position:absolute;opacity:0;width:1px;height:1px}
+.wl-share-check{width:22px;height:22px;border-radius:50%;border:1.5px solid #c9a24e;background:#fffdf9;display:inline-block;position:relative}
+.wl-share-row.selected .wl-share-check{background:linear-gradient(180deg,var(--btn-from),var(--btn-to));border-color:var(--gold)}
+.wl-share-row.selected .wl-share-check::after{content:"";position:absolute;left:6px;top:3px;width:6px;height:11px;border:solid var(--btn-text);border-width:0 2px 2px 0;transform:rotate(45deg)}
+.wl-share-meta strong{display:block;font-family:"Libre Baskerville",Georgia,serif;font-weight:400;font-size:.95rem;color:var(--espresso)}
+.wl-share-note-label{display:block;font-size:.76rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#8a6a2a;margin:4px 2px 6px}
+.wl-share-note{min-height:72px}
+.wl-actions button:disabled{opacity:.45;cursor:not-allowed}
