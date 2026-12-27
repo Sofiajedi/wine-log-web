@@ -1,6 +1,6 @@
 /* Wine Log web updates — Dec 27, 2026
  * New Wine Log logo in the header, year-round header string of lights, and the latest Wine Log features:
- * Drink Now vs. Cellar, Scan Wine List, Your Taste DNA, and curved / dim-light label reading.
+ * Cellar Window, Scan Wine List, Your Taste DNA, and curved / dim-light label reading.
  * Everything runs on this device; wines stay in this browser's storage.
  */
 (function () {
@@ -162,7 +162,7 @@
     var words = f.split(/[^\p{L}]+/u).filter(Boolean);
     return words.indexOf("nv") >= 0 || f.indexOf("non vintage") >= 0;
   }
-  var LABELS = { drinkNow: "Drink Now", holdCellar: "Hold / Cellar", pastPeak: "Past Peak" };
+  var LABELS = { drinkNow: "In Window", holdCellar: "Hold / Cellar", pastPeak: "Past Peak" };
   var ICONS = { drinkNow: "🍷", holdCellar: "⏳", pastPeak: "↺" };
   function classify(from, by, year) {
     if (from != null && year < from) return "holdCellar";
@@ -760,7 +760,7 @@
     var list = bottles();
     if (!section.querySelector(".wl-tools")) {
       var tools = el('<div class="wl-tools" role="group" aria-label="Wine Log features">' +
-        '<button type="button" class="wl-tool" data-wl-open="drink"><span class="wl-tool-icon" aria-hidden="true">🍷</span><strong>Drink Now vs. Cellar</strong><span class="wl-tool-sub" data-wl-drink-sub></span></button>' +
+        '<button type="button" class="wl-tool" data-wl-open="drink"><span class="wl-tool-icon" aria-hidden="true">🍷</span><strong>Cellar Window</strong><span class="wl-tool-sub" data-wl-drink-sub></span></button>' +
         '<button type="button" class="wl-tool" data-wl-open="list"><span class="wl-tool-icon" aria-hidden="true">📋</span><strong>Scan Wine List</strong><span class="wl-tool-sub">Restaurant lists</span></button>' +
         '<button type="button" class="wl-tool" data-wl-open="dna"><span class="wl-tool-icon" aria-hidden="true">✦</span><strong>Your Taste DNA</strong><span class="wl-tool-sub" data-wl-dna-sub></span></button>' +
         "</div>");
@@ -769,7 +769,7 @@
     var now = 0;
     list.forEach(function (b) { var a = assess(b); if (a && a.readiness === "drinkNow") now++; });
     var sub = section.querySelector("[data-wl-drink-sub]");
-    if (sub && sub.textContent !== now + " Drink Now") sub.textContent = now + " Drink Now";
+    if (sub && sub.textContent !== now + " In Window") sub.textContent = now + " In Window";
     var dnaSub = section.querySelector("[data-wl-dna-sub]");
     var favCount = list.filter(isFavorite).length;
     var dnaText = favCount ? favCount + (favCount === 1 ? " favorite" : " favorites") : "Your palate";
@@ -826,7 +826,7 @@
     });
   }
 
-  // ---------------------------------------------------------------- bottle card: Drink Now vs. Cellar detail
+  // ---------------------------------------------------------------- bottle card: Cellar Window detail
   function decorateDetail() {
     var sheet = document.querySelector(".sheet-backdrop .sheet");
     if (!sheet) return;
@@ -841,22 +841,22 @@
     var from = validYear(w.from), by = validYear(w.by);
     var headline = "";
     if (a) {
-      headline = a.readiness === "drinkNow" ? "Ready to enjoy now"
+      headline = a.readiness === "drinkNow" ? "Inside estimated cellar window"
         : a.readiness === "holdCellar" ? (a.from != null ? "Hold until " + a.from : "Hold / Cellar")
         : (a.by != null ? "Best enjoyed by " + a.by : "Past Peak");
     }
     var html = '<div class="wl-card wl-detail" data-sig="' + esc(sig) + '" data-id="' + esc(b.id) + '">' +
-      '<div class="wl-detail-head"><span class="wl-kicker">Drink Now vs. Cellar</span>' + (a ? badgeHTML(a.readiness) : "") + "</div>" +
+      '<div class="wl-detail-head"><span class="wl-kicker">Cellar Window</span>' + (a ? badgeHTML(a.readiness) : "") + "</div>" +
       (a ? "<h3>" + esc(headline) + '</h3><p class="wl-small">' + esc(a.detail) + "</p>"
-         : '<p class="wl-small">Add the vintage or a drinking window to see if this bottle is ready.</p>') +
+         : '<p class="wl-small">Add the vintage or a cellar window to see where this bottle sits in its estimated cellar window.</p>') +
       '<div class="wl-window-grid"><div><label for="wl-from">Drink From (year)</label><input id="wl-from" inputmode="numeric" maxlength="4" placeholder="e.g. 2028" value="' + (from || "") + '"></div>' +
       '<div><label for="wl-by">Drink By (year)</label><input id="wl-by" inputmode="numeric" maxlength="4" placeholder="e.g. 2036" value="' + (by || "") + '"></div></div>' +
       '<p class="wl-small">Your own years are always used first. Leave both blank to use Wine Log\'s estimate from the vintage, grape, region and style.</p>';
     if (a && a.readiness === "holdCellar") {
       var on = reminderOn(b.id);
-      html += '<div class="wl-remind"><div><strong>Remind me when ready to drink</strong><span class="wl-small">' +
+      html += '<div class="wl-remind"><div><strong>Cellar window reminder</strong><span class="wl-small">' +
         (a.from != null ? "A gentle reminder in January " + a.from + ", shown when you open Wine Log." : "") +
-        '</span></div><label class="wl-switch"><input type="checkbox" data-wl-remind aria-label="Remind me when ready to drink"' + (on ? " checked" : "") + '><span aria-hidden="true"></span></label></div>';
+        '</span></div><label class="wl-switch"><input type="checkbox" data-wl-remind aria-label="Cellar window reminder"' + (on ? " checked" : "") + '><span aria-hidden="true"></span></label></div>';
     }
     html += "</div>";
     var node = el(html);
@@ -1003,8 +1003,8 @@
       var a = assess(b);
       if (!a) unknown++; else groups[a.readiness].push({ b: b, a: a });
     });
-    var html = barHTML() + '<h2 class="wl-title">Drink Now vs. Cellar</h2>' +
-      '<p class="wl-lead">Which bottles in your Private Wine Log Cellar are ready to open, based on vintage, grape and style, or the drinking window you set.</p>' +
+    var html = barHTML() + '<h2 class="wl-title">Cellar Window</h2>' +
+      '<p class="wl-lead">Where each bottle in your Private Wine Log Cellar sits in its estimated cellar window, based on vintage, grape and style, or the cellar window you set.</p>' +
       '<div class="wl-segs">' + ["drinkNow", "holdCellar", "pastPeak"].map(function (r) {
         return '<button type="button" class="wl-seg' + (drinkSelection === r ? " active" : "") + '" data-r="' + r + '" aria-pressed="' + (drinkSelection === r) + '"><strong>' + groups[r].length + "</strong><span>" + LABELS[r] + "</span></button>";
       }).join("") + "</div>";
@@ -1019,7 +1019,7 @@
         '<p class="wl-small">' + esc(g.a.detail) + "</p></div></button>";
     });
     if (unknown > 0) html += '<p class="wl-note">' + (unknown === 1 ? "1 wine has no vintage or drinking window yet, so it isn't sorted." : unknown + " wines have no vintage or drinking window yet, so they aren't sorted.") + "</p>";
-    html += '<p class="wl-note">General guidance only. Storage and the producer can change when a wine is at its best.</p><p class="wl-footer">© 2026 Umbrella App Studio</p>';
+    html += '<p class="wl-note">General guidance only. Storage and the producer can change when a wine is at its best.</p><p class="wl-note wl-disclaimer">Cellar window estimates and palate suggestions are for general informational and personal-logging purposes only, not guarantees of wine quality, condition, or safety. Adults 21+.</p><p class="wl-footer">© 2026 Umbrella App Studio</p>';
     panel.innerHTML = html;
     wireClose(panel);
     panel.querySelectorAll(".wl-seg").forEach(function (s) {
@@ -1136,7 +1136,7 @@
     out.innerHTML = html;
   }
 
-  // ---------------------------------------------------------------- ready-to-drink reminders (checked when Wine Log opens)
+  // ---------------------------------------------------------------- cellar window reminders (checked when Wine Log opens)
   function checkReminders() {
     var ids = reminderIDs();
     if (!ids.length) return;
@@ -1155,7 +1155,7 @@
     var fresh = due.filter(function (d) { return notified.indexOf(d.b.id + ":" + d.from) < 0; });
     if (!fresh.length) return;
     var names = fresh.map(function (d) { return d.b.name; });
-    var text = "Ready to drink: " + names.join(", ") + (names.length === 1 ? " is" : " are") + " entering the drinking window. Enjoy responsibly.";
+    var text = names.length === 1 ? "Your cellar window estimate for " + names[0] + " begins this year." : "Your cellar window estimates for " + names.join(", ") + " begin this year.";
     var banner = el('<div class="wl-banner" role="status"><p>🍷 ' + esc(text) + '</p><button type="button" class="wl-close" aria-label="Dismiss reminder">✕</button></div>');
     banner.querySelector("button").addEventListener("click", function () {
       fresh.forEach(function (d) { notified.push(d.b.id + ":" + d.from); });
@@ -1165,7 +1165,7 @@
     document.body.appendChild(banner);
     if ("Notification" in window && Notification.permission === "granted" && navigator.serviceWorker) {
       navigator.serviceWorker.ready.then(function (reg) {
-        reg.showNotification("Ready to drink", { body: text, icon: "./icons/icon-192.png", badge: "./icons/favicon-32.png" });
+        reg.showNotification("Cellar window reminder", { body: text, icon: "./icons/icon-192.png", badge: "./icons/favicon-32.png" });
       }).catch(function () {});
     }
   }
