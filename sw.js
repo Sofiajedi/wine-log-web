@@ -52,6 +52,12 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
+  if (request.mode === "navigate" && /\/go\.html$/.test(url.pathname)) {
+    // Auto-detect redirect page: never store it as the cached app shell.
+    event.respondWith(fetch(request).catch(() => caches.match(request)));
+    return;
+  }
+
   if (request.mode === "navigate") {
     event.respondWith(
       fetch(request)

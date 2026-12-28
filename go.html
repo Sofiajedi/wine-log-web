@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en-US">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#FBF5EC" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Wine Log · Open Your Private Wine Log Cellar</title>
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png" />
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+  <link rel="stylesheet" href="./fonts/fonts.css" />
+  <script>
+    (function () {
+      var APP_STORE = "https://apps.apple.com/us/app/my-personal-wine-taste-log/id6841693023";
+      var WEB_APP = "https://sofiajedi.github.io/wine-log-web/";
+      try {
+        var ua = navigator.userAgent || "";
+        var isApple = /iPhone|iPad|iPod/i.test(ua) ||
+          (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+        window.location.replace(isApple ? APP_STORE : WEB_APP);
+      } catch (e) {
+        /* Show the fallback buttons below. */
+      }
+    })();
+  </script>
+  <style>
+    :root { --bg: #FBF5EC; --card: #FFFDF9; --gold: #C9A24E; --ink: #2A1A11; --wine: #7A2233; --cocoa: #4A2F1F; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh;
+      background-color: var(--bg);
+      background-image:
+        linear-gradient(135deg, rgba(232,216,196,0.55) 25%, transparent 25%),
+        linear-gradient(225deg, rgba(232,216,196,0.55) 25%, transparent 25%),
+        linear-gradient(45deg, rgba(243,232,216,0.7) 25%, transparent 25%),
+        linear-gradient(315deg, rgba(232,216,196,0.35) 25%, transparent 25%);
+      background-position: 28px 0, 28px 0, 0 0, 0 0;
+      background-size: 56px 56px;
+      color: var(--ink);
+      font-family: 'Lato', 'Source Sans 3', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      font-size: 17px; line-height: 1.55;
+      display: flex; align-items: center; justify-content: center;
+    }
+    main { width: 100%; max-width: 460px; padding: 28px 16px 36px; }
+    .card {
+      position: relative; background: var(--card);
+      border: 2px solid var(--gold); border-radius: 20px;
+      padding: 32px 24px 26px; text-align: center;
+      box-shadow: 0 10px 30px rgba(42, 26, 17, 0.10);
+    }
+    .card::before {
+      content: ""; position: absolute; inset: 7px;
+      border: 1px solid rgba(201, 162, 78, 0.55); border-radius: 14px; pointer-events: none;
+    }
+    .logo {
+      width: 132px; height: 132px; object-fit: cover; border-radius: 18px;
+      border: 2px solid var(--gold); box-shadow: 0 8px 18px rgba(42,26,17,0.14);
+    }
+    .eyebrow {
+      margin: 16px 0 6px; font-family: 'Cinzel', 'Libre Baskerville', serif;
+      letter-spacing: 0.24em; font-size: 13px; text-transform: uppercase; color: var(--wine); font-weight: 600;
+    }
+    h1 { font-family: 'Playfair Display', 'Libre Baskerville', Georgia, serif; font-weight: 600; font-size: 28px; line-height: 1.2; margin: 0 0 8px; }
+    .sub { margin: 0 0 6px; font-family: 'Cormorant Garamond', Georgia, serif; font-size: 21px; font-weight: 600; color: var(--cocoa); }
+    .free { margin: 0 0 20px; font-weight: 700; color: var(--wine); }
+    .btn {
+      display: block; width: 100%; margin: 12px 0 0; padding: 14px 18px;
+      border-radius: 999px; text-decoration: none; font-weight: 700; font-size: 17px;
+      border: 1.5px solid var(--gold);
+    }
+    .btn-primary { background: var(--wine); color: #FBF5EC; box-shadow: 0 8px 18px rgba(74,47,31,0.16); }
+    .btn-secondary { background: #FBF5EC; color: var(--ink); }
+    .legal { margin: 22px 0 0; font-family: 'Cinzel', serif; letter-spacing: 0.12em; font-size: 12px; text-transform: uppercase; color: var(--cocoa); }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="card">
+      <img class="logo" src="./icons/icon-512.png" alt="Wine Log logo" />
+      <div class="eyebrow">Wine Log</div>
+      <h1>Your Private Wine Log Cellar</h1>
+      <p class="sub">Choose where to open Wine Log.</p>
+      <p class="free">First 12 wine logs free</p>
+      <a class="btn btn-primary" href="https://apps.apple.com/us/app/my-personal-wine-taste-log/id6841693023">Open in Apple App Store</a>
+      <a class="btn btn-secondary" href="https://sofiajedi.github.io/wine-log-web/">Open Android &amp; Samsung Web App</a>
+      <p class="legal">21+ · Wine Only · © 2026 Umbrella App Studio</p>
+    </div>
+  </main>
+</body>
+</html>
