@@ -1,6 +1,7 @@
 /* Wine Log web updates — Dec 27, 2026
  * New Wine Log logo in the header, year-round header string of lights, and the latest Wine Log features:
- * Cellar Window, Scan Wine List, Share Wine List (recent scanned wine lists), Your Taste DNA, and curved / dim-light label reading.
+ * Cellar Window, Scan Wine List, Share Wine List (recent scanned wine lists), Your Taste DNA with Try Next and
+ * ZIP-code lowest-price links, and curved / dim-light label reading.
  * Everything runs on this device; wines stay in this browser's storage.
  */
 (function () {
@@ -1052,10 +1053,12 @@
         '<div class="wl-card"><h3 class="wl-card-title">Favorite Grapes</h3>' + traitListHTML(p.grapes) + "</div>" +
         '<div class="wl-card"><h3 class="wl-card-title">Favorite Styles</h3><div class="wl-chips">' + p.styles.map(function (t) { return '<span class="wl-chip">' + esc(t.name) + " · " + t.percent + "%</span>"; }).join("") + "</div></div>";
     }
+    html += tryNextCardHTML(bottles());
     html += '<div class="wl-actions"><button type="button" class="primary-btn full" data-wl-open="list">Scan a Wine List</button></div>' +
       '<p class="wl-note" style="text-align:center">See which wines on a restaurant wine list fit your palate.</p><p class="wl-footer">© 2026 Umbrella App Studio</p>';
     panel.innerHTML = html;
     wireClose(panel);
+    wireTryNext(panel);
   }
 
   var listState = { lines: [], preview: "", text: "", savedId: null, photo: null, fresh: false };
@@ -1586,11 +1589,237 @@
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
 
+  // ---------------------------------------------------------------- Try Next: ZIP-code lowest-price links (Sofia approved Dec 27, 2026)
+  // Same catalog and taste math as the iPhone app's "Try next" card on Your taste profile.
+  var TRY_NEXT_CATALOG = [["Caymus Cabernet Sauvignon","Caymus","Napa Valley","United States","Cabernet Sauvignon","red","Rich dark fruit, cocoa, and sweet oak with a bold, plush finish."],["Meiomi Pinot Noir","Meiomi","California","United States","Pinot Noir","red","Ripe cherry, mocha, and vanilla with a soft, medium body."],["Oyster Bay Sauvignon Blanc","Oyster Bay","Marlborough","New Zealand","Sauvignon Blanc","white","Passionfruit, citrus, and a zesty, crisp finish."],["Josh Cellars Cabernet Sauvignon","Josh Cellars","California","United States","Cabernet Sauvignon","red","Blackberry, vanilla, and a smooth, easy finish."],["La Marca Prosecco","La Marca","Veneto","Italy","Glera","sparkling","Green apple, peach, and fine, lively bubbles."],["Whispering Angel","Château d'Esclans","Côtes de Provence","France","Grenache","rose","Strawberry, citrus, and a dry, pale-pink finish."],["Rombauer Chardonnay","Rombauer","Carneros","United States","Chardonnay","white","Baked apple, butter, and vanilla oak."],["Bread & Butter Chardonnay","Bread & Butter","California","United States","Chardonnay","white","Ripe apple, toast, and a creamy finish."],["Kim Crawford Sauvignon Blanc","Kim Crawford","Marlborough","New Zealand","Sauvignon Blanc","white","Passionfruit, lime, and cut grass."],["Duckhorn Merlot","Duckhorn","Napa Valley","United States","Merlot","red","Plum, cocoa, and velvety tannins."],["Silver Oak Cabernet Sauvignon","Silver Oak","Alexander Valley","United States","Cabernet Sauvignon","red","Black currant, dill, and American oak spice."],["Château Margaux","Château Margaux","Margaux","France","Cabernet Sauvignon","red","Violet, cassis, and a long, silky finish."],["Kendall-Jackson Vintner's Reserve Chardonnay","Kendall-Jackson","California","United States","Chardonnay","white","Tropical fruit, vanilla, and a creamy texture."],["Bogle Cabernet Sauvignon","Bogle","California","United States","Cabernet Sauvignon","red","Blackberry, mocha, and a juicy finish."],["J. Lohr Seven Oaks Cabernet Sauvignon","J. Lohr","Paso Robles","United States","Cabernet Sauvignon","red","Dark cherry, cocoa, and a ripe, rounded finish."],["The Prisoner Red Blend","The Prisoner","Napa Valley","United States","Red Blend","red","Dark fruit, baking spice, and a rich, jammy finish."],["Austin Hope Cabernet Sauvignon","Austin Hope","Paso Robles","United States","Cabernet Sauvignon","red","Blackberry pie, espresso, and a bold finish."],["Daou Cabernet Sauvignon","Daou","Paso Robles","United States","Cabernet Sauvignon","red","Blueberry, cocoa, and polished tannins."],["Stag's Leap Cabernet Sauvignon","Stag's Leap Wine Cellars","Napa Valley","United States","Cabernet Sauvignon","red","Cassis, cedar, and a refined, dusty tannin."],["Cloudy Bay Sauvignon Blanc","Cloudy Bay","Marlborough","New Zealand","Sauvignon Blanc","white","Passionfruit, lime zest, and a crisp, mineral finish."],["Antinori Chianti Classico","Antinori","Chianti","Italy","Sangiovese","red","Sour cherry, herbs, and a dry finish."],["Ruffino Chianti","Ruffino","Chianti","Italy","Sangiovese","red","Cherry, violet, and a bright, food-friendly finish."],["Yellow Tail Shiraz","Yellow Tail","South Eastern Australia","Australia","Syrah","red","Ripe plum, vanilla, and a soft, fruity finish."],["Barefoot Cabernet Sauvignon","Barefoot","California","United States","Cabernet Sauvignon","red","Cherry, mocha, and an easy, juicy finish."],["Cupcake Cabernet Sauvignon","Cupcake","California","United States","Cabernet Sauvignon","red","Blackberry, chocolate, and a smooth finish."],["Ménage à Trois Red Blend","Ménage à Trois","California","United States","Red Blend","red","Red cherry, mocha, and a soft, sweet-fruited finish."],["Mark West Pinot Noir","Mark West","California","United States","Pinot Noir","red","Cherry, cola, and a silky texture."],["Justin Cabernet Sauvignon","Justin","Paso Robles","United States","Cabernet Sauvignon","red","Black currant, espresso, and a dense finish."],["Cakebread Cabernet Sauvignon","Cakebread","Napa Valley","United States","Cabernet Sauvignon","red","Cassis, cocoa, and a polished finish."],["Far Niente Cabernet Sauvignon","Far Niente","Napa Valley","United States","Cabernet Sauvignon","red","Dark fruit, cedar, and a long, layered finish."],["Jordan Cabernet Sauvignon","Jordan","Alexander Valley","United States","Cabernet Sauvignon","red","Red currant, herbs, and a graceful, Bordeaux-like finish."],["Shafer Cabernet Sauvignon","Shafer","Napa Valley","United States","Cabernet Sauvignon","red","Blackberry, espresso, and a powerful finish."],["Kosta Browne Pinot Noir","Kosta Browne","Russian River Valley","United States","Pinot Noir","red","Dark cherry, baking spice, and a lush texture."],["Dom Pérignon","Dom Pérignon","Champagne","France","Chardonnay","sparkling","Citrus, brioche, and a fine, persistent mousse."],["Miraval Rosé","Miraval","Provence","France","Grenache","rose","Strawberry, peach, and a dry finish."],["Bonanza Cabernet Sauvignon","Caymus","California","United States","Cabernet Sauvignon","red","Dark berry, vanilla, and a bold, ripe finish."],["Quilt Cabernet Sauvignon","Quilt","Napa Valley","United States","Cabernet Sauvignon","red","Blackberry, mocha, and a plush finish."],["Belle Glos Pinot Noir","Belle Glos","Santa Maria Valley","United States","Pinot Noir","red","Black cherry, sassafras, and a rich texture."],["Beringer Knights Valley Cabernet Sauvignon","Beringer","Knights Valley","United States","Cabernet Sauvignon","red","Black cherry, cocoa, and a ripe finish."],["Coppola Diamond Collection Cabernet","Francis Coppola","California","United States","Cabernet Sauvignon","red","Blackberry, spice, and a smooth finish."],["Chateau Ste. Michelle Riesling","Chateau Ste. Michelle","Columbia Valley","United States","Riesling","white","Peach, lime, and a lightly sweet, refreshing finish."],["Veuve Clicquot Brut","Veuve Clicquot","Champagne","France","Pinot Noir","sparkling","Apple, brioche, and a toasty, lively mousse."],["Moët & Chandon Impérial","Moët & Chandon","Champagne","France","Pinot Noir","sparkling","Green apple, citrus, and a bright, elegant sparkle."],["Santa Margherita Pinot Grigio","Santa Margherita","Alto Adige","Italy","Pinot Grigio","white","Pear, citrus, and a crisp, clean finish."],["Apothic Red","Apothic","California","United States","Red Blend","red","Dark fruit, vanilla, and a softly sweet finish."],["19 Crimes Red Blend","19 Crimes","South Eastern Australia","Australia","Red Blend","red","Red berry, vanilla, and a smooth, ripe finish."],["Decoy Cabernet Sauvignon","Duckhorn","Sonoma County","United States","Cabernet Sauvignon","red","Cherry, cocoa, and a supple finish."],["Yellow Tail Shiraz","Yellow Tail","South Eastern Australia","Australia","Syrah","red","Plum jam and a soft, fruity finish."],["La Crema Pinot Noir","La Crema","Russian River Valley","United States","Pinot Noir","red","Cherry, cola, and a silky texture."],["Sonoma-Cutrer Chardonnay","Sonoma-Cutrer","Russian River Valley","United States","Chardonnay","white","Apple, citrus, and a restrained oak note."],["Chateau Montelena Cabernet Sauvignon","Chateau Montelena","Napa Valley","United States","Cabernet Sauvignon","red","Cassis, cedar, and a firm, classic finish."],["Grgich Hills Chardonnay","Grgich Hills","Napa Valley","United States","Chardonnay","white","Lemon, green apple, and a clean, mineral finish."],["Frog's Leap Cabernet Sauvignon","Frog's Leap","Napa Valley","United States","Cabernet Sauvignon","red","Red currant, herbs, and a fresh, balanced finish."],["Heitz Cabernet Sauvignon","Heitz","Napa Valley","United States","Cabernet Sauvignon","red","Mint, cassis, and a savory finish."],["Spottswoode Cabernet Sauvignon","Spottswoode","Napa Valley","United States","Cabernet Sauvignon","red","Violet, cassis, and a precise, elegant finish."],["Joseph Phelps Insignia","Joseph Phelps","Napa Valley","United States","Cabernet Sauvignon","red","Blackberry, espresso, and a grand, layered finish."],["Quintessa","Quintessa","Napa Valley","United States","Cabernet Sauvignon","red","Dark fruit, graphite, and a seamless texture."],["Nickel & Nickel Cabernet Sauvignon","Nickel & Nickel","Napa Valley","United States","Cabernet Sauvignon","red","Cassis, cocoa, and a single-vineyard focus."],["Frank Family Cabernet Sauvignon","Frank Family","Napa Valley","United States","Cabernet Sauvignon","red","Blackberry, mocha, and a generous finish."],["Chimney Rock Cabernet Sauvignon","Chimney Rock","Napa Valley","United States","Cabernet Sauvignon","red","Black cherry, cocoa, and polished tannins."],["Clos du Val Cabernet Sauvignon","Clos du Val","Napa Valley","United States","Cabernet Sauvignon","red","Red currant, herbs, and an elegant finish."],["Beaulieu Vineyard Cabernet Sauvignon","Beaulieu Vineyard","Napa Valley","United States","Cabernet Sauvignon","red","Cassis, cedar, and a classic Rutherford frame."],["Sterling Cabernet Sauvignon","Sterling","Napa Valley","United States","Cabernet Sauvignon","red","Blackberry, vanilla, and a ripe finish."],["Charles Krug Cabernet Sauvignon","Charles Krug","Napa Valley","United States","Cabernet Sauvignon","red","Dark cherry, cocoa, and a balanced finish."],["Louis Martini Cabernet Sauvignon","Louis M. Martini","Sonoma County","United States","Cabernet Sauvignon","red","Cherry, spice, and a smooth finish."],["Sequoia Grove Cabernet Sauvignon","Sequoia Grove","Napa Valley","United States","Cabernet Sauvignon","red","Black fruit, mocha, and a plush finish."],["Turnbull Cabernet Sauvignon","Turnbull","Napa Valley","United States","Cabernet Sauvignon","red","Blackberry, licorice, and a bold finish."],["Hall Cabernet Sauvignon","Hall","Napa Valley","United States","Cabernet Sauvignon","red","Dark fruit, cocoa, and a lush finish."],["Faust Cabernet Sauvignon","Faust","Napa Valley","United States","Cabernet Sauvignon","red","Black cherry, graphite, and a sleek finish."],["Freemark Abbey Cabernet Sauvignon","Freemark Abbey","Napa Valley","United States","Cabernet Sauvignon","red","Cassis, cedar, and a classic finish."],["Domaine Carneros Brut","Domaine Carneros","Carneros","United States","Chardonnay, Pinot Noir","sparkling","Green apple, brioche, and a fine, creamy sparkle."],["Domaine Ste. Michelle Brut","Domaine Ste. Michelle","Columbia Valley","United States","Chardonnay, Pinot Noir","sparkling","Pear, citrus, and a lively, crisp sparkle."],["Domaine Drouhin Oregon Pinot Noir","Domaine Drouhin Oregon","Willamette Valley","United States","Pinot Noir","red","Red cherry, spice, and a silky, earthy finish."],["Domaine Chandon Brut","Domaine Chandon","California","United States","Pinot Noir","sparkling","Apple, citrus, and a creamy sparkle."],["Domaine Chandon Brut","Domaine Chandon","California","United States","Pinot Noir","sparkling","Apple, citrus, and a creamy sparkle."],["Schramsberg Blanc de Blancs","Schramsberg","Napa Valley","United States","Chardonnay","sparkling","Lemon, green apple, and a fine mousse."],["Roederer Estate Brut","Roederer Estate","Anderson Valley","United States","Chardonnay","sparkling","Citrus, brioche, and a refined sparkle."],["Willamette Valley Vineyards Pinot Noir","Willamette Valley Vineyards","Willamette Valley","United States","Pinot Noir","red","Cherry, earth, and a bright finish."],["Domaine Serene Pinot Noir","Domaine Serene","Willamette Valley","United States","Pinot Noir","red","Red cherry, spice, and a silky texture."],["Bergström Pinot Noir","Bergström","Willamette Valley","United States","Pinot Noir","red","Cherry, forest floor, and fine tannins."],["Beaux Frères Pinot Noir","Beaux Frères","Willamette Valley","United States","Pinot Noir","red","Raspberry, spice, and a detailed finish."],["Penner-Ash Pinot Noir","Penner-Ash","Willamette Valley","United States","Pinot Noir","red","Dark cherry and a plush, spicy finish."],["Elk Cove Pinot Noir","Elk Cove","Willamette Valley","United States","Pinot Noir","red","Cherry, tea, and a graceful finish."],["Argyle Brut","Argyle","Willamette Valley","United States","Pinot Noir","sparkling","Red apple, citrus, and a lively sparkle."],["Sokol Blosser Pinot Noir","Sokol Blosser","Willamette Valley","United States","Pinot Noir","red","Cherry, herbs, and a bright finish."],["Adelsheim Pinot Noir","Adelsheim","Willamette Valley","United States","Pinot Noir","red","Red fruit, earth, and a savory finish."],["Chateau Ste. Michelle Cabernet Sauvignon","Chateau Ste. Michelle","Columbia Valley","United States","Cabernet Sauvignon","red","Dark cherry, cocoa, and a smooth finish."],["Columbia Crest Cabernet Sauvignon","Columbia Crest","Columbia Valley","United States","Cabernet Sauvignon","red","Blackberry and a ripe, easy finish."],["Leonetti Cabernet Sauvignon","Leonetti","Walla Walla Valley","United States","Cabernet Sauvignon","red","Blackberry, cocoa, and a powerful finish."],["Quilceda Creek Cabernet Sauvignon","Quilceda Creek","Columbia Valley","United States","Cabernet Sauvignon","red","Cassis, graphite, and a long, precise finish."],["Woodward Canyon Cabernet Sauvignon","Woodward Canyon","Walla Walla Valley","United States","Cabernet Sauvignon","red","Black fruit and a savory, firm finish."],["Kung Fu Girl Riesling","Charles Smith","Columbia Valley","United States","Riesling","white","Peach, lime, and a bright, off-dry finish."],["Château Latour","Château Latour","Pauillac","France","Cabernet Sauvignon","red","Cassis, cedar, and a monumental, long finish."],["Château Lafite Rothschild","Château Lafite Rothschild","Pauillac","France","Cabernet Sauvignon","red","Graphite, cassis, and an elegant, restrained finish."],["Château Mouton Rothschild","Château Mouton Rothschild","Pauillac","France","Cabernet Sauvignon","red","Black currant, cedar, and a powerful finish."],["Château Haut-Brion","Château Haut-Brion","Pessac-Léognan","France","Cabernet Sauvignon","red","Smoke, cassis, and a refined, earthy finish."],["Petit Mouton","Château Mouton Rothschild","Pauillac","France","Cabernet Sauvignon","red","Cassis and a firm, youthful finish."],["Château Lynch-Bages","Château Lynch-Bages","Pauillac","France","Cabernet Sauvignon","red","Cassis, cedar, and a generous finish."],["Château Pontet-Canet","Château Pontet-Canet","Pauillac","France","Cabernet Sauvignon","red","Black fruit and a precise, mineral finish."],["Château Palmer","Château Palmer","Margaux","France","Merlot","red","Violet, plum, and a silky finish."],["Château Cheval Blanc","Château Cheval Blanc","Saint-Émilion","France","Cabernet Franc","red","Red fruit, flowers, and a long, elegant finish."],["Château Angélus","Château Angélus","Saint-Émilion","France","Merlot","red","Plum, spice, and a rich finish."],["Château Pavie","Château Pavie","Saint-Émilion","France","Merlot","red","Dark fruit and a powerful, modern finish."],["Le Pin","Le Pin","Pomerol","France","Merlot","red","Plum, truffle, and an opulent texture."],["Pétrus","Pétrus","Pomerol","France","Merlot","red","Plum, truffle, and a profound, silky finish."],["Château Lafleur","Château Lafleur","Pomerol","France","Merlot","red","Red fruit, spice, and a vivid finish."],["Vieux Château Certan","Vieux Château Certan","Pomerol","France","Merlot","red","Plum, pencil lead, and a refined finish."],["Château Ducru-Beaucaillou","Château Ducru-Beaucaillou","Saint-Julien","France","Cabernet Sauvignon","red","Cassis, cedar, and a classic finish."],["Château Léoville Las Cases","Château Léoville Las Cases","Saint-Julien","France","Cabernet Sauvignon","red","Black currant and a firm, aristocratic finish."],["Château Talbot","Château Talbot","Saint-Julien","France","Cabernet Sauvignon","red","Red fruit, cedar, and a balanced finish."],["Pichon Lalande","Château Pichon Longueville Comtesse de Lalande","Pauillac","France","Cabernet Sauvignon","red","Cassis, violets, and a silky finish."],["Pichon Baron","Château Pichon Baron","Pauillac","France","Cabernet Sauvignon","red","Dark fruit and a powerful finish."],["Screaming Eagle Cabernet Sauvignon","Screaming Eagle","Napa Valley","United States","Cabernet Sauvignon","red","Blackberry, violet, and an incredibly long finish."],["Harlan Estate","Harlan Estate","Napa Valley","United States","Cabernet Sauvignon","red","Cassis, graphite, and a grand, layered finish."],["Bond","Bond","Napa Valley","United States","Cabernet Sauvignon","red","Black fruit and a precise, mineral finish."],["Colgin Cabernet Sauvignon","Colgin","Napa Valley","United States","Cabernet Sauvignon","red","Blackberry, espresso, and a powerful finish."],["Dalla Valle Cabernet Sauvignon","Dalla Valle","Napa Valley","United States","Cabernet Sauvignon","red","Dark cherry, cocoa, and a lush finish."],["Realm Cabernet Sauvignon","Realm","Napa Valley","United States","Cabernet Sauvignon","red","Black fruit and a polished, dense finish."],["Schrader Cabernet Sauvignon","Schrader","Napa Valley","United States","Cabernet Sauvignon","red","Blackberry, espresso, and a very ripe finish."],["Hundred Acre Cabernet Sauvignon","Hundred Acre","Napa Valley","United States","Cabernet Sauvignon","red","Dark fruit, mocha, and an opulent finish."],["Promontory","Promontory","Napa Valley","United States","Cabernet Sauvignon","red","Black fruit, earth, and a long, quiet power."],["Ridge Geyserville","Ridge","Alexander Valley","United States","Zinfandel","red","Briar, pepper, and a lively red-fruit finish."],["Turley Zinfandel","Turley","California","United States","Zinfandel","red","Blackberry jam, pepper, and a bold finish."],["Ravenswood Zinfandel","Ravenswood","Sonoma County","United States","Zinfandel","red","Jammy berry and a spicy finish."],["Cline Zinfandel","Cline","Contra Costa County","United States","Zinfandel","red","Ripe berry and a soft, spicy finish."],["Seghesio Zinfandel","Seghesio","Sonoma County","United States","Zinfandel","red","Blackberry, pepper, and a generous finish."],["Lucien Crochet Sancerre","Domaine Lucien Crochet","Sancerre","France","Sauvignon Blanc","white","Citrus, flint, and a crisp finish."],["Silex","Didier Dagueneau","Pouilly-Fumé","France","Sauvignon Blanc","white","Smoke, citrus, and a mineral, intense finish."],["Louis Jadot Beaune","Louis Jadot","Burgundy","France","Pinot Noir","red","Cherry, earth, and a classic Burgundian finish."],["Joseph Drouhin Bourgogne","Joseph Drouhin","Burgundy","France","Pinot Noir","red","Red cherry and a light, earthy finish."],["Faiveley Mercurey","Faiveley","Burgundy","France","Pinot Noir","red","Cherry, spice, and a firm finish."],["William Fèvre Chablis","William Fèvre","Chablis","France","Chardonnay","white","Lemon, oyster shell, and a steely finish."],["Louis Latour Pouilly-Fuissé","Louis Latour","Burgundy","France","Chardonnay","white","Apple, hazelnut, and a soft finish."],["Domaine Leflaive Puligny-Montrachet","Domaine Leflaive","Puligny-Montrachet","France","Chardonnay","white","Citrus, hazelnut, and a long, mineral finish."],["Romanée-Conti","Domaine de la Romanée-Conti","Burgundy","France","Pinot Noir","red","Red fruit, spice, and an ethereal, endless finish."],["Robert Chevillon Nuits-Saint-Georges","Robert Chevillon","Nuits-Saint-Georges","France","Pinot Noir","red","Dark cherry and a firm, savory finish."],["Drouhin Chablis","Joseph Drouhin","Chablis","France","Chardonnay","white","Citrus and a clean, mineral finish."],["Krug Grande Cuvée","Krug","Champagne","France","Chardonnay","sparkling","Brioche, citrus, and a deep, complex sparkle."],["Bollinger Special Cuvée","Bollinger","Champagne","France","Pinot Noir","sparkling","Apple, walnut, and a toasty mousse."],["Taittinger Brut","Taittinger","Champagne","France","Chardonnay","sparkling","Pear, citrus, and a fine, elegant sparkle."],["Perrier-Jouët Belle Epoque","Perrier-Jouët","Champagne","France","Chardonnay","sparkling","White flowers, pear, and a delicate mousse."],["Laurent-Perrier La Cuvée","Laurent-Perrier","Champagne","France","Chardonnay","sparkling","Citrus and a fresh, floral sparkle."],["Ruinart Blanc de Blancs","Ruinart","Champagne","France","Chardonnay","sparkling","Citrus, chalk, and a fine mousse."],["Pol Roger Brut","Pol Roger","Champagne","France","Pinot Noir","sparkling","Apple, brioche, and a lively finish."],["Guigal Côtes du Rhône","E. Guigal","Côtes du Rhône","France","Syrah","red","Blackberry, pepper, and a ripe finish."],["Guigal Côte-Rôtie","E. Guigal","Côte-Rôtie","France","Syrah","red","Bacon, violet, and a dark, savory finish."],["Jaboulet Hermitage La Chapelle","Paul Jaboulet Aîné","Hermitage","France","Syrah","red","Blackberry, smoke, and a long finish."],["Beaucastel Châteauneuf-du-Pape","Château de Beaucastel","Châteauneuf-du-Pape","France","Grenache","red","Garrigue, red fruit, and a powerful finish."],["Clos des Papes","Clos des Papes","Châteauneuf-du-Pape","France","Grenache","red","Kirsche, spice, and a rich finish."],["Ceretto Barolo","Ceretto","Barolo","Italy","Nebbiolo","red","Rose, tar, and a firm, classic finish."],["Gaja Barbaresco","Gaja","Barbaresco","Italy","Nebbiolo","red","Cherry, rose, and a refined, powerful finish."],["Produttori del Barbaresco","Produttori del Barbaresco","Barbaresco","Italy","Nebbiolo","red","Red cherry, tar, and a traditional finish."],["Monfortino","Giacomo Conterno","Barolo","Italy","Nebbiolo","red","Tar, rose, and an immense, long-lived finish."],["Bartolo Mascarello Barolo","Bartolo Mascarello","Barolo","Italy","Nebbiolo","red","Rose, tar, and a traditional, gripping finish."],["Paolo Scavino Barolo","Paolo Scavino","Barolo","Italy","Nebbiolo","red","Cherry, rose, and a polished finish."],["Sandrone Barolo","Luciano Sandrone","Barolo","Italy","Nebbiolo","red","Cherry, spice, and a modern, plush finish."],["Sassicaia","Tenuta San Guido","Bolgheri","Italy","Cabernet Sauvignon","red","Cassis, cedar, and a Bordeaux-like Tuscan finish."],["Ornellaia","Ornellaia","Bolgheri","Italy","Cabernet Sauvignon","red","Dark fruit, graphite, and a polished finish."],["Solaia","Antinori","Tuscany","Italy","Cabernet Sauvignon","red","Black currant, tobacco, and a powerful finish."],["Masseto","Ornellaia","Tuscany","Italy","Merlot","red","Plum, cocoa, and an opulent finish."],["Biondi-Santi Brunello","Biondi-Santi","Montalcino","Italy","Sangiovese","red","Sour cherry, herbs, and a very long finish."],["Allegrini Amarone","Allegrini","Amarone della Valpolicella","Italy","Corvina","red","Dried cherry, chocolate, and a rich, ripe finish."],["Zenato Amarone","Zenato","Amarone della Valpolicella","Italy","Corvina","red","Raisin, cocoa, and a full, warming finish."],["Masi Costasera Amarone","Masi","Amarone della Valpolicella","Italy","Corvina","red","Dried fruit, spice, and a plush finish."],["Santa Margherita Prosecco","Santa Margherita","Veneto","Italy","Glera","sparkling","Pear, apple, and a soft sparkle."],["Nino Franco Prosecco","Nino Franco","Valdobbiadene","Italy","Glera","sparkling","Pear, white flowers, and a crisp sparkle."],["Bisol Prosecco","Bisol","Valdobbiadene","Italy","Glera","sparkling","Green apple and a fine, dry sparkle."],["Marqués de Riscal Rioja Reserva","Marqués de Riscal","Rioja","Spain","Tempranillo","red","Strawberry, vanilla, and a traditional finish."],["Viña Tondonia","López de Heredia","Rioja","Spain","Tempranillo","red","Sour cherry, leather, and an oxidative, haunting finish."],["La Rioja Alta 904","La Rioja Alta","Rioja","Spain","Tempranillo","red","Red fruit, vanilla, and a graceful finish."],["Muga Reserva","Muga","Rioja","Spain","Tempranillo","red","Cherry, spice, and a balanced oak note."],["CVNE Imperial Reserva","CVNE","Rioja","Spain","Tempranillo","red","Red fruit, cedar, and a classic finish."],["Pingus","Dominio de Pingus","Ribera del Duero","Spain","Tempranillo","red","Dark fruit, cocoa, and a powerful finish."],["Unico","Vega Sicilia","Ribera del Duero","Spain","Tempranillo","red","Blackberry, spice, and an immense, long finish."],["Pesquera","Bodegas Pesquera","Ribera del Duero","Spain","Tempranillo","red","Blackberry and a ripe, rustic finish."],["L'Ermita","Álvaro Palacios","Priorat","Spain","Grenache","red","Blackberry, mineral, and a profound finish."],["Greywacke Sauvignon Blanc","Greywacke","Marlborough","New Zealand","Sauvignon Blanc","white","Passionfruit, grapefruit, and a pungent, crisp finish."],["Dog Point Sauvignon Blanc","Dog Point","Marlborough","New Zealand","Sauvignon Blanc","white","Citrus, herbs, and a textured, dry finish."],["Villa Maria Sauvignon Blanc","Villa Maria","Marlborough","New Zealand","Sauvignon Blanc","white","Passionfruit, lime, and a zesty finish."],["Brancott Sauvignon Blanc","Brancott","Marlborough","New Zealand","Sauvignon Blanc","white","Tropical fruit and a crisp finish."],["Felton Road Pinot Noir","Felton Road","Central Otago","New Zealand","Pinot Noir","red","Cherry, thyme, and a bright, detailed finish."],["","Schroeder Estate","Neuquén, Patagonia","Argentina","","red","Red cherry, plum, and spice with a fresh, cool-climate finish."],["Catena Zapata Malbec","Catena Zapata","Mendoza","Argentina","Malbec","red","Violet, blackberry, and a lifted finish."],["Luigi Bosca Malbec","Luigi Bosca","Mendoza","Argentina","Malbec","red","Plum, violet, and a ripe finish."],["Alamos Malbec","Alamos","Mendoza","Argentina","Malbec","red","Blackberry and a soft, juicy finish."],["Norton Malbec","Bodega Norton","Mendoza","Argentina","Malbec","red","Plum and a ripe, easy finish."],["Achával-Ferrer Malbec","Achával-Ferrer","Mendoza","Argentina","Malbec","red","Violet, blackberry, and a pure finish."],["Zuccardi Malbec","Zuccardi","Uco Valley","Argentina","Malbec","red","Blue fruit, mineral, and a fresh finish."],["Penfolds Grange","Penfolds","South Australia","Australia","Syrah","red","Blackberry, American oak, and a monumental finish."],["Hill of Grace","Henschke","Eden Valley","Australia","Syrah","red","Blackberry, spice, and a profound finish."],["Torbreck The Factor","Torbreck","Barossa Valley","Australia","Syrah","red","Blackberry, licorice, and a rich finish."],["Two Hands Shiraz","Two Hands","Barossa Valley","Australia","Syrah","red","Ripe blackberry and a bold, chocolaty finish."],["Mollydooker Shiraz","Mollydooker","McLaren Vale","Australia","Syrah","red","Blueberry pie and a very ripe finish."],["d'Arenberg The Footbolt Shiraz","d'Arenberg","McLaren Vale","Australia","Syrah","red","Blackberry, pepper, and a juicy finish."],["Yalumba Shiraz","Yalumba","Barossa Valley","Australia","Syrah","red","Plum, spice, and a ripe finish."],["Leeuwin Estate Art Series Chardonnay","Leeuwin Estate","Margaret River","Australia","Chardonnay","white","Citrus, struck match, and a long, fine finish."],["Vasse Felix Cabernet Sauvignon","Vasse Felix","Margaret River","Australia","Cabernet Sauvignon","red","Cassis, herbs, and a refined finish."],["Cullen Diana Madeline","Cullen","Margaret River","Australia","Cabernet Sauvignon","red","Cassis, violets, and a graceful finish."],["Don Melchor","Concha y Toro","Maipo","Chile","Cabernet Sauvignon","red","Cassis, cedar, and a polished Chilean Cabernet finish."],["Clos Apalta","Casa Lapostolle","Colchagua Valley","Chile","Carménère","red","Dark fruit, spice, and a rich finish."],["Montes Alpha Cabernet Sauvignon","Montes","Colchagua Valley","Chile","Cabernet Sauvignon","red","Black currant and a ripe, oak-spiced finish."],["Santa Rita 120 Cabernet Sauvignon","Santa Rita","Valle Central","Chile","Cabernet Sauvignon","red","Red berry and a soft, easy finish."],["Cono Sur Bicicleta Pinot Noir","Cono Sur","Valle Central","Chile","Pinot Noir","red","Cherry and a bright, juicy finish."],["Casillero del Diablo Cabernet Sauvignon","Concha y Toro","Valle Central","Chile","Cabernet Sauvignon","red","Black cherry and a ripe, everyday finish."],["Errázuriz Max Reserva Cabernet Sauvignon","Errázuriz","Aconcagua Valley","Chile","Cabernet Sauvignon","red","Cassis and a balanced, ripe finish."],["Dr. Loosen Riesling","Dr. Loosen","Mosel","Germany","Riesling","white","Peach, slate, and a lively, off-dry finish."],["J.J. Prüm Riesling","Joh. Jos. Prüm","Mosel","Germany","Riesling","white","Green apple, slate, and a delicate sweetness."],["Egon Müller Scharzhofberger","Egon Müller","Mosel","Germany","Riesling","white","Peach, honey, and an electric, mineral finish."],["Dönnhoff Riesling","Dönnhoff","Nahe","Germany","Riesling","white","Citrus, peach, and a precise finish."],["Keller Riesling","Keller","Rheinhessen","Germany","Riesling","white","Lemon, herbs, and a dry, concentrated finish."],["Trimbach Riesling","Trimbach","Alsace","France","Riesling","white","Citrus, petrol, and a bone-dry finish."],["Hugel Riesling","Hugel","Alsace","France","Riesling","white","Apple, citrus, and a clean finish."],["Weinbach Riesling","Domaine Weinbach","Alsace","France","Riesling","white","Peach, flowers, and a refined finish."],["Kistler Chardonnay","Kistler","Sonoma County","United States","Chardonnay","white","Citrus, hazelnut, and a Burgundian finish."],["Peter Michael Chardonnay","Peter Michael","Knights Valley","United States","Chardonnay","white","White peach, oak spice, and a rich finish."],["Marcassin Chardonnay","Marcassin","Sonoma Coast","United States","Chardonnay","white","Lemon curd, hazelnut, and a powerful finish."],["Au Bon Climat Pinot Noir","Au Bon Climat","Santa Barbara County","United States","Pinot Noir","red","Cherry, herbs, and a savory finish."],["Sea Smoke Pinot Noir","Sea Smoke","Santa Rita Hills","United States","Pinot Noir","red","Dark cherry, spice, and a dense texture."],["Brewer-Clifton Chardonnay","Brewer-Clifton","Sta. Rita Hills","United States","Chardonnay","white","Citrus, chalk, and a taut finish."],["Flowers Pinot Noir","Flowers","Sonoma Coast","United States","Pinot Noir","red","Cherry, coastal herbs, and a bright finish."],["Williams Selyem Pinot Noir","Williams Selyem","Russian River Valley","United States","Pinot Noir","red","Cherry, cola, and a silky, spicy finish."],["Littorai Pinot Noir","Littorai","Sonoma Coast","United States","Pinot Noir","red","Red fruit, earth, and a quiet, detailed finish."],["Rivers-Marie Cabernet Sauvignon","Rivers-Marie","Napa Valley","United States","Cabernet Sauvignon","red","Black fruit and a plush, modern finish."],["Myriad Cabernet Sauvignon","Myriad","Napa Valley","United States","Cabernet Sauvignon","red","Dark berry, cocoa, and a polished finish."],["Paul Hobbs Cabernet Sauvignon","Paul Hobbs","Napa Valley","United States","Cabernet Sauvignon","red","Cassis, cocoa, and a layered finish."],["PlumpJack Cabernet Sauvignon","PlumpJack","Napa Valley","United States","Cabernet Sauvignon","red","Blackberry, mocha, and a ripe finish."],["Orin Swift Abstract","Orin Swift","California","United States","Red Blend","red","Dark fruit, vanilla, and a rich, ripe finish."],["Orin Swift Papillon","Orin Swift","Napa Valley","United States","Cabernet Sauvignon","red","Black currant, cocoa, and a Bordeaux-style finish."],["Caymus Special Selection","Caymus","Napa Valley","United States","Cabernet Sauvignon","red","Dark fruit, mocha, and an especially opulent finish."],["","","Chablis","France","Chardonnay","white","Citrus, oyster shell, and a steely, mineral finish."],["","","Chianti","Italy","Sangiovese","red","Sour cherry, herbs, and a dry, savory finish."],["","","Chianti","Italy","Sangiovese","red","Cherry, violet, and a bright, food-friendly finish."],["","","Veneto","Italy","Glera","sparkling","Pear, green apple, and a lively sparkle."],["","","Barolo","Italy","Nebbiolo","red","Rose, tar, and a firm, classic finish."],["","","Barbaresco","Italy","Nebbiolo","red","Cherry, rose, and a refined finish."],["","","Amarone della Valpolicella","Italy","Corvina","red","Dried cherry, cocoa, and a rich finish."],["","","Sancerre","France","Sauvignon Blanc","white","Citrus, flint, and a crisp finish."],["","","Pouilly-Fumé","France","Sauvignon Blanc","white","Smoke, citrus, and a mineral finish."],["","","Châteauneuf-du-Pape","France","Grenache","red","Red fruit, garrigue, and a ripe finish."],["","","Côte-Rôtie","France","Syrah","red","Violet, bacon, and a dark, savory finish."],["","","Hermitage","France","Syrah","red","Blackberry, smoke, and a long finish."],["","","Margaux","France","Cabernet Sauvignon","red","Violet, cassis, and a silky finish."],["","","Pomerol","France","Merlot","red","Plum, truffle, and a plush finish."],["","","Saint-Émilion","France","Merlot","red","Plum, spice, and a ripe finish."],["","","Burgundy","France","Pinot Noir","red","Cherry, earth, and a graceful finish."],["","","Bordeaux","France","Cabernet Sauvignon","red","Cassis, cedar, and a classic finish."],["","","Champagne","France","Chardonnay","sparkling","Citrus, brioche, and a fine mousse."],["","","Rioja","Spain","Tempranillo","red","Strawberry, vanilla, and a dry finish."],["","","Priorat","Spain","Grenache","red","Dark fruit, mineral, and a powerful finish."],["","","Marlborough","New Zealand","Sauvignon Blanc","white","Passionfruit, lime, and a zesty finish."],["","","Mendoza","Argentina","Malbec","red","Violet, blackberry, and a ripe finish."],["","","Russian River Valley","United States","Pinot Noir","red","Cherry, cola, and a silky finish."],["","","Willamette Valley","United States","Pinot Noir","red","Cherry, earth, and a bright finish."],["","","Paso Robles","United States","Cabernet Sauvignon","red","Blackberry, cocoa, and a bold finish."],["","","Sonoma County","United States","Pinot Noir","red","Cherry and a bright, coastal finish."],["","","Mosel","Germany","Riesling","white","Peach, slate, and a lively finish."],["","","Tuscany","Italy","Sangiovese","red","Cherry, herbs, and a dry finish."],["","","Piedmont","Italy","Nebbiolo","red","Rose, tar, and a firm finish."],["","","Côtes du Rhône","France","Syrah","red","Blackberry, pepper, and a ripe finish."]];
+  var PRICE_ZIP_KEY = "tryNext.priceZip";
+  var EVENTS_PLACE_KEY = "wineEvents.city";
+  var LIVE_PRICE_NOTE = "Live prices are shown directly on each retailer\u2019s site. Wine Log never sells wine.";
+
+  function tnStyle(label) {
+    switch (String(label || "")) {
+      case "White": return "white";
+      case "Ros\u00E9": case "Rose": return "rose";
+      case "Sparkling": return "sparkling";
+      case "Dessert": return "dessert";
+      default: return "red";
+    }
+  }
+  function tnBaseline(blend, style) {
+    var text = String(blend || "").toLowerCase();
+    var grapes = [
+      ["cabernet", [0.85, 0.85, 0.5, 0.1, 0.65, 0.6]], ["nebbiolo", [0.75, 0.9, 0.75, 0.1, 0.5, 0.45]],
+      ["syrah", [0.85, 0.7, 0.45, 0.15, 0.7, 0.5]], ["shiraz", [0.85, 0.7, 0.45, 0.15, 0.75, 0.5]],
+      ["malbec", [0.8, 0.65, 0.45, 0.15, 0.75, 0.5]], ["tempranillo", [0.7, 0.65, 0.55, 0.1, 0.6, 0.65]],
+      ["sangiovese", [0.6, 0.65, 0.75, 0.1, 0.6, 0.35]], ["merlot", [0.7, 0.55, 0.45, 0.15, 0.7, 0.45]],
+      ["pinot noir", [0.45, 0.35, 0.7, 0.1, 0.7, 0.35]], ["grenache", [0.6, 0.4, 0.5, 0.2, 0.75, 0.3]],
+      ["chardonnay", [0.6, 0.05, 0.55, 0.15, 0.6, 0.55]], ["sauvignon blanc", [0.35, 0.05, 0.85, 0.1, 0.7, 0.1]],
+      ["riesling", [0.35, 0.05, 0.85, 0.45, 0.75, 0.05]], ["pinot grigio", [0.3, 0.05, 0.7, 0.1, 0.5, 0.05]],
+      ["glera", [0.3, 0.05, 0.7, 0.3, 0.65, 0.05]]
+    ];
+    for (var i = 0; i < grapes.length; i++) if (text.indexOf(grapes[i][0]) >= 0) return grapes[i][1].slice();
+    switch (style) {
+      case "red": return [0.7, 0.65, 0.55, 0.1, 0.65, 0.45];
+      case "white": return [0.45, 0.05, 0.7, 0.2, 0.6, 0.25];
+      case "rose": return [0.35, 0.1, 0.65, 0.2, 0.7, 0.05];
+      case "sparkling": return [0.35, 0.05, 0.8, 0.2, 0.55, 0.15];
+      default: return [0.75, 0.15, 0.5, 0.95, 0.75, 0.35];
+    }
+  }
+  var TN_CUES = [
+    [["full", "bold", "rich", "big", "plush", "powerful", "dense", "jammy"], 0, 0.15],
+    [["light", "delicate", "lean", "thin"], 0, -0.15],
+    [["tannin", "grippy", "firm", "structured", "dusty", "chewy"], 1, 0.15],
+    [["soft tannin", "light tannin", "silky", "smooth", "velvety"], 1, -0.12],
+    [["crisp", "bright", "zesty", "acid", "fresh", "mineral", "lime", "citrus", "tart", "lively"], 2, 0.12],
+    [["flabby", "flat", "soft finish"], 2, -0.12],
+    [["sweet", "honey", "off-dry", "dessert", "candied", "syrup"], 3, 0.2],
+    [["dry", "brut", "bone-dry"], 3, -0.12],
+    [["cherry", "berry", "plum", "fruit", "peach", "apple", "passionfruit", "cassis", "blackberry", "strawberry", "currant", "pear"], 4, 0.1],
+    [["earthy", "savory", "herbal", "leather"], 4, -0.08],
+    [["oak", "vanilla", "toast", "cedar", "smoke", "butter", "spice", "mocha", "cocoa", "tobacco"], 5, 0.12],
+    [["unoaked", "steel", "stainless"], 5, -0.15]
+  ];
+  function tnVector(blend, style, notes) {
+    var v = tnBaseline(blend, style);
+    var text = " " + String(notes || "").toLowerCase() + " ";
+    TN_CUES.forEach(function (cue) {
+      if (cue[0].some(function (w) { return text.indexOf(w) >= 0; })) v[cue[1]] += cue[2];
+    });
+    return v.map(function (x) { return Math.min(1, Math.max(0.05, x)); });
+  }
+  function tnDistance(a, b) {
+    var s = 0;
+    for (var i = 0; i < 6; i++) s += (a[i] - b[i]) * (a[i] - b[i]);
+    return Math.sqrt(s);
+  }
+  function tnClean(s) { return String(s == null ? "" : s).trim(); }
+  /// Taste profile vector from the wines in this browser: tasted or noted wines, "Not a Fan" left out, Fans count double.
+  function tryNextProfile(list) {
+    var rated = list.filter(function (b) {
+      var verdict = tnClean(b.verdict);
+      if (verdict === "Not a Fan") return false;
+      var noted = tnClean(b.notes) !== "" || tnClean(b.personalNote) !== "";
+      var tasted = b.tried === true || !!b.dateTried || verdict !== "" || (Number(b.rating) || 0) > 0;
+      return tasted || noted;
+    });
+    if (!rated.length) return null;
+    var sums = [0, 0, 0, 0, 0, 0], weight = 0;
+    rated.forEach(function (b) {
+      var w = tnClean(b.verdict) === "Fan" ? 2 : 1;
+      var v = tnVector(b.grape || b.blend || "", tnStyle(b.style), [b.personalNote || "", b.notes || ""].join(" "));
+      for (var i = 0; i < 6; i++) sums[i] += v[i] * w;
+      weight += w;
+    });
+    return { vector: sums.map(function (s) { return s / weight; }), basedOn: rated.length };
+  }
+  /// The catalog bottle closest to the profile that is not already logged, with a match percent.
+  function tryNextPick(list) {
+    var profile = tryNextProfile(list);
+    if (!profile) return null;
+    var owned = {};
+    list.forEach(function (b) { owned[tnClean(b.name).toLowerCase()] = true; });
+    var best = null, bestD = Infinity;
+    TRY_NEXT_CATALOG.forEach(function (c) {
+      if (owned[c[0].toLowerCase()]) return;
+      var d = tnDistance(tnVector(c[4], c[5], c[6]), profile.vector);
+      if (d < bestD) { bestD = d; best = c; }
+    });
+    if (!best) return null;
+    var match = Math.round(100 * (1 - bestD / Math.sqrt(6)));
+    return { name: best[0], producer: best[1], region: best[2], country: best[3], blend: best[4], notes: best[6],
+      match: Math.min(99, Math.max(1, match)), basedOn: profile.basedOn };
+  }
+
+  function priceQuery(name, producer, year) {
+    var wineName = tnClean(name), maker = tnClean(producer), vintage = tnClean(year);
+    var parts = [];
+    if (maker && fold(wineName).indexOf(fold(maker)) < 0) parts.push(maker);
+    if (wineName) parts.push(wineName);
+    if (/^(19|20)\d{2}$/.test(vintage)) parts.push(vintage);
+    return parts.join(" ");
+  }
+  function normalizeZip(raw) {
+    var t = tnClean(raw);
+    return /^\d{5}$/.test(t) ? t : null;
+  }
+  function zipInText(text) {
+    var m = String(text || "").match(/(^|\D)(\d{5})(\D|$)/);
+    return m ? m[2] : null;
+  }
+  function savedPriceZip() {
+    try {
+      var own = normalizeZip(localStorage.getItem(PRICE_ZIP_KEY) || "");
+      if (own) return own;
+      return zipInText(localStorage.getItem(EVENTS_PLACE_KEY) || "");
+    } catch (e) { return null; }
+  }
+  function savePriceZip(raw) {
+    var zip = normalizeZip(raw);
+    if (!zip) return null;
+    try {
+      localStorage.setItem(PRICE_ZIP_KEY, zip);
+      var place = tnClean(localStorage.getItem(EVENTS_PLACE_KEY) || "");
+      if (!place || normalizeZip(place)) localStorage.setItem(EVENTS_PLACE_KEY, zip);
+    } catch (e) {}
+    return zip;
+  }
+  function lowestPriceURL(name, producer, year, zip) {
+    var text = priceQuery(name, producer, year);
+    if (!text) return "";
+    var path = encodeURIComponent(text).replace(/%20/g, "+");
+    return normalizeZip(zip)
+      ? "https://www.wine-searcher.com/find/" + path + "/1/usa?Xsort_order=p"
+      : "https://www.wine-searcher.com/find/" + path + "?Xsort_order=p";
+  }
+  function retailerLinks(name, producer, year) {
+    var text = priceQuery(name, producer, year);
+    if (!text) return [];
+    var enc = encodeURIComponent(text);
+    return [
+      { name: "Total Wine", detail: "Store search", url: "https://www.totalwine.com/search/all?text=" + enc },
+      { name: "Wine.com", detail: "US shop search", url: "https://www.wine.com/search/" + enc + "/0" },
+      { name: "Vivino", detail: "Shop and availability", url: "https://www.vivino.com/search/wines?q=" + enc },
+      { name: "Google Shopping", detail: "Lowest price first", url: "https://www.google.com/search?tbm=shop&tbs=p_ord:p&q=" + enc }
+    ];
+  }
+  var zipEditorOpen = false;
+  function tryNextCardHTML(list) {
+    var pick = tryNextPick(list);
+    if (!pick) return "";
+    var zip = savedPriceZip();
+    var meta = [pick.blend, pick.region, pick.country].filter(function (x) { return tnClean(x) !== ""; }).join(" \u00B7 ");
+    var lowest = lowestPriceURL(pick.name, pick.producer, "", zip);
+    var html = '<div class="wl-card wl-trynext" data-wl-trynext="' + esc(pick.name) + '">' +
+      '<div class="wl-tn-head"><span class="wl-kicker">Try next</span><span class="wl-tn-match">' + pick.match + '% match</span></div>' +
+      '<h3 class="wl-tn-name">' + esc(pick.name) + '</h3>' +
+      '<p class="wl-tn-meta">' + esc(meta) + '</p>' +
+      '<p class="wl-tn-notes">' + esc(pick.notes) + '</p>' +
+      '<div class="wl-tn-divider" aria-hidden="true"></div>' +
+      '<div class="wl-zip-row"><button type="button" class="wl-zip-chip" data-wl-zip-toggle aria-expanded="' + (zipEditorOpen ? "true" : "false") + '">' +
+      '<span aria-hidden="true">\uD83D\uDCCD</span> <span>' + (zip ? "ZIP " + esc(zip) : "Add ZIP code") + '</span> <span class="wl-zip-dot">\u00B7</span> <u>' + (zip ? "Change" : "Set") + '</u></button>' +
+      (zip ? '<span class="wl-zip-saved">Saved in this browser</span>' : "") + '</div>';
+    if (zipEditorOpen) {
+      html += '<div class="wl-zip-editor"><div class="wl-zip-fields"><input type="text" inputmode="numeric" maxlength="5" pattern="[0-9]*" autocomplete="postal-code" placeholder="5-digit ZIP" aria-label="ZIP code, 5 digits" data-wl-zip-input value="' + esc(zip || "") + '">' +
+        '<button type="button" class="wl-zip-save" data-wl-zip-save' + (zip ? "" : " disabled") + '>Save</button>' +
+        '<button type="button" class="wl-zip-cancel" data-wl-zip-cancel>Cancel</button></div>' +
+        '<p class="wl-small">Enter your 5-digit ZIP code. It stays in this browser.</p></div>';
+    }
+    html += '<p class="wl-tn-label">' + (zip ? "Find cheapest near " + esc(zip) : "Find cheapest") + '</p>' +
+      '<a class="wl-lowest-btn" href="' + esc(lowest) + '" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">\u2315</span> ' +
+      (zip ? "Compare Lowest Prices Near " + esc(zip) : "Compare Lowest Prices") + '</a>' +
+      '<p class="wl-tn-caption">Opens Wine-Searcher for this wine, lowest price first</p>' +
+      '<div class="wl-retailers">' + retailerLinks(pick.name, pick.producer, "").map(function (r) {
+        return '<a class="wl-retailer" href="' + esc(r.url) + '" target="_blank" rel="noopener noreferrer"><span><strong>' + esc(r.name) + '</strong><small>' + esc(r.detail) + '</small></span><span class="wl-retailer-arrow" aria-hidden="true">\u2197</span></a>';
+      }).join("") + '</div>' +
+      '<p class="wl-tn-note">' + esc(LIVE_PRICE_NOTE) + '</p></div>';
+    return html;
+  }
+  function wireTryNext(panel) {
+    var card = panel.querySelector("[data-wl-trynext]");
+    if (!card) return;
+    function rerender(focusInput) {
+      var holder = card.parentNode;
+      var fresh = el(tryNextCardHTML(bottles()));
+      holder.replaceChild(fresh, card);
+      wireTryNext(panel);
+      if (focusInput) {
+        var input = panel.querySelector("[data-wl-zip-input]");
+        if (input) input.focus();
+      }
+    }
+    card.querySelector("[data-wl-zip-toggle]").addEventListener("click", function () {
+      zipEditorOpen = !zipEditorOpen;
+      rerender(zipEditorOpen);
+    });
+    var input = card.querySelector("[data-wl-zip-input]");
+    if (input) {
+      var save = card.querySelector("[data-wl-zip-save]");
+      input.addEventListener("input", function () {
+        input.value = input.value.replace(/\D/g, "").slice(0, 5);
+        save.disabled = !normalizeZip(input.value);
+      });
+      input.addEventListener("keydown", function (e) {
+        if (e.key === "Enter") { e.preventDefault(); save.click(); }
+      });
+      save.addEventListener("click", function () {
+        if (!savePriceZip(input.value)) return;
+        zipEditorOpen = false;
+        rerender(false);
+      });
+      card.querySelector("[data-wl-zip-cancel]").addEventListener("click", function () {
+        zipEditorOpen = false;
+        rerender(false);
+      });
+    }
+  }
+
   // Exposed for testing.
   window.WineLogUpdates = {
     assess: assess, tasteProfile: tasteProfile, matchWineList: matchWineList, topPalatePicks: topPalatePicks,
     sortedForDisplay: sortedForDisplay, parseLabel: parseLabel, mergePasses: mergePasses, lightingStats: lightingStats,
     brighten: brighten, bottles: bottles, readPhoto: readPhoto,
-    scannedLists: scannedLists, formatScannedShare: formatScannedShare, saveScannedList: saveScannedList
+    scannedLists: scannedLists, formatScannedShare: formatScannedShare, saveScannedList: saveScannedList, tryNextPick: tryNextPick, savedPriceZip: savedPriceZip, savePriceZip: savePriceZip,
+    lowestPriceURL: lowestPriceURL, retailerLinks: retailerLinks
   };
 })();

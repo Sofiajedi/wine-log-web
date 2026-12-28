@@ -124,3 +124,32 @@
 .wl-scan-recent-btn{flex:1;display:grid;grid-template-columns:40px 1fr auto;gap:10px;align-items:center;text-align:left;border:0;background:transparent;font:inherit;color:inherit;padding:10px 6px;cursor:pointer}
 .wl-scan-recent-icon{width:40px;height:44px;border-radius:10px;background:#c9a24e24;color:#8a6a2a;display:flex;align-items:center;justify-content:center;font-size:1.2rem}
 .wl-scan-recent-mark{color:#8a6a2a;font-weight:700}
+
+/* Try Next with ZIP-code lowest-price links on Your Taste DNA (Sofia approved Dec 27, 2026). Chocolatier Gift Box palette. */
+.wl-trynext{padding:14px}
+.wl-tn-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.wl-tn-match{background:#6e2c36;color:#f6e7c8;border-radius:999px;padding:4px 10px;font-size:.76rem;font-weight:700}
+.wl-tn-name{margin:8px 0 2px;font-size:1.2rem;font-weight:700}
+.wl-tn-meta{margin:0 0 6px;color:#7a5a42;font-size:.9rem}
+.wl-tn-notes{margin:0;color:var(--espresso);font-size:.92rem}
+.wl-tn-divider{border-top:1px solid #dec896;margin:14px 0 12px}
+.wl-zip-row{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.wl-zip-chip{display:inline-flex;align-items:center;gap:6px;background:#f3e8d8;border:1px solid #c9a24e;border-radius:999px;padding:7px 12px;color:#2a1a11;font-weight:600;font-size:.9rem}
+.wl-zip-dot{color:#5c4636}
+.wl-zip-saved{color:#5c4636;font-size:.8rem}
+.wl-zip-editor{margin-top:8px;background:#f3e8d899;border-radius:14px;padding:10px}
+.wl-zip-fields{display:flex;gap:8px;align-items:center}
+.wl-zip-fields input{flex:1;min-width:0;border:1px solid #c9a24e;background:#fffdf9;border-radius:12px;padding:9px 12px}
+.wl-zip-save{background:linear-gradient(180deg,#5e3b25,#33200f);color:#f6e7c8;border:0;border-radius:999px;padding:9px 16px;font-weight:600}
+.wl-zip-save:disabled{opacity:.5}
+.wl-zip-cancel{background:transparent;border:0;color:#2a1a11;font-weight:600;padding:9px 6px}
+.wl-zip-editor .wl-small{margin:6px 0 0}
+.wl-tn-label{margin:14px 0 8px;font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:#4a2e1e;font-weight:600}
+.wl-lowest-btn{display:flex;justify-content:center;align-items:center;gap:8px;background:linear-gradient(180deg,#5e3b25,#33200f);color:#f6e7c8;border:1px solid #c9a24e;border-radius:999px;padding:13px 12px;font-weight:600;text-decoration:none;text-align:center}
+.wl-tn-caption{margin:6px 0 10px;text-align:center;color:#5c4636;font-size:.8rem}
+.wl-retailers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.wl-retailer{display:flex;justify-content:space-between;align-items:center;gap:6px;background:#fffdf9;border:1px solid #c9a24e;border-radius:12px;padding:9px 12px;text-decoration:none;color:#2a1a11;min-width:0}
+.wl-retailer strong{display:block;font-size:.9rem}
+.wl-retailer small{display:block;color:#5c4636;font-size:.74rem}
+.wl-retailer-arrow{font-weight:700}
+.wl-tn-note{margin:12px 0 0;text-align:center;color:#5c4636;font-size:.8rem}
