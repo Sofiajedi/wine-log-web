@@ -188,3 +188,15 @@
 .wl-espresso-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:14px 18px;border-radius:999px;border:0;background:linear-gradient(180deg,#5e3821 0%,#381f12 100%);color:#fff;font:inherit;font-size:.98rem;font-weight:600;cursor:pointer;box-shadow:0 6px 16px rgba(56,31,18,.22)}
 .wl-detected-circle{width:54px;height:54px;border-radius:50%;background:#2f6b47;color:#fff;font-size:1.5rem;font-weight:700;display:flex;align-items:center;justify-content:center;margin:0 auto 12px}
 .wl-detected-pill{display:inline-block;padding:7px 14px;border-radius:999px;background:#e8eef5;border:1px solid #b8c7d9;color:#244d78;font-size:.82rem;font-weight:600;margin:4px 0 12px}
+
+/* Tab touch effect (Dec 29, 2026): gold stardust burst + faint glow on the tapped bottom tab,
+   and a thin burgundy line on the top edge of the tab bar above the selected tab. */
+.bottom-nav{position:sticky}
+.wl-tab-indicator{position:absolute;top:0;height:3px;border-radius:0 0 2px 2px;background:#7A2233;pointer-events:none;z-index:3}
+.nav-item{position:relative}
+.nav-item.wl-tab-accent>svg{color:#7A2233}
+.wl-tab-burst{position:absolute;left:50%;top:15px;width:0;height:0;pointer-events:none;z-index:2}
+.wl-tab-burst i{position:absolute;left:0;top:0;border-radius:50%;display:block}
+.wl-tab-glow{position:absolute;left:50%;top:15px;width:26.4px;height:26.4px;margin:-13.2px 0 0 -13.2px;border-radius:50%;pointer-events:none;z-index:1;
+  background:radial-gradient(circle,rgba(201,162,78,.34) 0%,rgba(201,162,78,.18) 55%,rgba(201,162,78,0) 100%)}
+@media (prefers-reduced-motion:reduce){.wl-tab-burst,.wl-tab-glow{display:none!important}}

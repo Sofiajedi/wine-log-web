@@ -1947,3 +1947,122 @@
     } catch (e) {}
   })();
 })();
+
+/* Tab touch effect on the bottom tabs (Dec 29, 2026), matching the iOS app.
+ * Gold (#C9A24E) stardust dots with a few lighter champagne ones burst out from the tapped
+ * icon, a faint gold glow appears behind it, and a thin burgundy (#7A2233) line sits on the
+ * top edge of the tab bar above the selected tab. With reduced motion: no particles or glow. */
+(function () {
+  "use strict";
+  var DURATION = 450;
+  var COUNT = 18;
+  var reduce = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
+
+  function particles() {
+    var list = [];
+    for (var i = 0; i < COUNT; i++) {
+      var jitter = ((i * 37) % 11 - 5) * 0.018;
+      var travel = 15 + ((i * 53) % 10) / 9 * 6;
+      list.push({
+        angle: (i / COUNT) * 2 * Math.PI + jitter,
+        travel: Math.min(travel, 21),
+        size: 1.6 + ((i * 17) % 5) * 0.3,
+        champagne: i % 4 === 1
+      });
+    }
+    return list;
+  }
+
+  function burst(item) {
+    if (reduce && reduce.matches) return;
+    var old = item.querySelectorAll(".wl-tab-burst, .wl-tab-glow");
+    for (var k = 0; k < old.length; k++) old[k].remove();
+    var svg = item.querySelector("svg");
+    var top = svg ? svg.offsetTop + svg.offsetHeight / 2 : 15;
+    var glow = document.createElement("span");
+    glow.className = "wl-tab-glow";
+    glow.style.top = top + "px";
+    glow.setAttribute("aria-hidden", "true");
+    var holder = document.createElement("span");
+    holder.className = "wl-tab-burst";
+    holder.style.top = top + "px";
+    holder.setAttribute("aria-hidden", "true");
+    var dots = particles().map(function (p) {
+      var d = document.createElement("i");
+      d.style.width = d.style.height = p.size + "px";
+      d.style.marginLeft = d.style.marginTop = -p.size / 2 + "px";
+      d.style.background = p.champagne ? "#E7C97E" : "#C9A24E";
+      holder.appendChild(d);
+      return { el: d, p: p };
+    });
+    item.appendChild(glow);
+    item.appendChild(holder);
+    var start = null;
+    function frame(ts) {
+      if (start === null) start = ts;
+      var t = Math.min(1, (ts - start) / DURATION);
+      var eased = 1 - Math.pow(1 - t, 2.2);
+      var opacity = t >= 1 ? 0 : t < 0.3 ? 1 : 1 - (t - 0.3) / 0.7;
+      dots.forEach(function (o) {
+        var dist = 9 + (o.p.travel - 9) * eased;
+        var s = 1 - 0.35 * t;
+        o.el.style.transform = "translate(" + (Math.cos(o.p.angle) * dist).toFixed(2) + "px," + (Math.sin(o.p.angle) * dist).toFixed(2) + "px) scale(" + s.toFixed(3) + ")";
+        o.el.style.opacity = opacity.toFixed(3);
+      });
+      glow.style.opacity = (1 - t).toFixed(3);
+      if (t < 1) requestAnimationFrame(frame);
+      else { holder.remove(); glow.remove(); }
+    }
+    requestAnimationFrame(frame);
+  }
+
+  function placeIndicator(nav) {
+    var line = nav.querySelector(".wl-tab-indicator");
+    if (!line) {
+      line = document.createElement("span");
+      line.className = "wl-tab-indicator";
+      line.setAttribute("aria-hidden", "true");
+      nav.appendChild(line);
+    }
+    var items = nav.querySelectorAll(".nav-item");
+    var active = nav.querySelector(".nav-item.active") || items[0];
+    for (var i = 0; i < items.length; i++) {
+      items[i].classList.toggle("wl-tab-accent", items[i] === active);
+    }
+    if (!active) return;
+    var w = active.offsetWidth * 0.56;
+    line.style.width = w + "px";
+    line.style.left = active.offsetLeft + active.offsetWidth / 2 - w / 2 + "px";
+  }
+
+  function setup() {
+    var nav = document.querySelector(".bottom-nav");
+    if (!nav) return;
+    if (!nav.dataset.wlTouch) {
+      nav.dataset.wlTouch = "1";
+      nav.addEventListener("pointerdown", function (e) {
+        var item = e.target.closest && e.target.closest(".nav-item");
+        if (item && nav.contains(item)) burst(item);
+      }, true);
+      window.addEventListener("resize", function () { placeIndicator(nav); });
+    }
+    placeIndicator(nav);
+  }
+
+  var scheduled = false;
+  function schedule() {
+    if (scheduled) return;
+    scheduled = true;
+    requestAnimationFrame(function () { scheduled = false; setup(); });
+  }
+  function start() {
+    setup();
+    new MutationObserver(schedule).observe(document.getElementById("root") || document.body, {
+      childList: true, subtree: true, attributes: true, attributeFilter: ["class"]
+    });
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
+  else start();
+
+  window.WineLogTabTouch = { particles: particles, duration: DURATION };
+})();
