@@ -764,6 +764,7 @@
         '<button type="button" class="wl-tool" data-wl-open="drink"><span class="wl-tool-icon" aria-hidden="true">🍷</span><strong>Cellar Window</strong><span class="wl-tool-sub" data-wl-drink-sub></span></button>' +
         '<button type="button" class="wl-tool" data-wl-open="list"><span class="wl-tool-icon" aria-hidden="true">📋</span><strong>Scan Wine List</strong><span class="wl-tool-sub">Restaurant lists</span></button>' +
         '<button type="button" class="wl-tool" data-wl-open="share"><span class="wl-tool-icon" aria-hidden="true">↗</span><strong>Share Wine List</strong><span class="wl-tool-sub">Share with friends</span></button>' +
+        '<button type="button" class="wl-tool" data-wl-open="shareApp"><span class="wl-tool-icon" aria-hidden="true">✦</span><strong>Share Wine Log</strong><span class="wl-tool-sub">Share with your friends</span></button>' +
         '<button type="button" class="wl-tool" data-wl-open="dna"><span class="wl-tool-icon" aria-hidden="true">✦</span><strong>Your Taste DNA</strong><span class="wl-tool-sub" data-wl-dna-sub></span></button>' +
         "</div>");
       section.insertBefore(tools, section.firstChild);
@@ -969,10 +970,44 @@
     if (kind === "drink") renderDrink(panel);
     else if (kind === "dna") renderDNA(panel);
     else if (kind === "share") renderShare(panel);
+    else if (kind === "shareApp") renderShareApp(panel);
     else renderList(panel);
     var close = panel.querySelector(".wl-close");
     if (close) close.focus();
   }
+
+  function renderShareApp(panel) {
+    var shareUrl = "https://sofiajedi.github.io/wine-log-web/go.html";
+    var shareText = "Wine Log: log every wine you try in one place. Try Wine Log: " + shareUrl;
+    panel.innerHTML = barHTML() +
+      '<div class="wl-head"><h2>Share Wine Log with your friends</h2><p>Send a friend the link to try Wine Log, your Private Wine Log Cellar.</p></div>' +
+      '<div class="wl-card">' +
+        '<p class="wl-note" style="margin-bottom:14px">Wine Log: log every wine you try in one place.</p>' +
+        '<button type="button" class="primary-btn full" data-wl-share-app-btn>↗ Share Wine Log with your friends</button>' +
+        '<p class="wl-note" data-wl-share-app-status style="margin-top:10px"></p>' +
+      '</div>' +
+      '<p class="wl-footer">Wine Log is for adults 21 and older. &copy; 2026 Umbrella App Studio</p>';
+    wireClose(panel);
+    var btn = panel.querySelector("[data-wl-share-app-btn]");
+    var status = panel.querySelector("[data-wl-share-app-status]");
+    btn.addEventListener("click", function () {
+      var fallback = function () {
+        copyText(shareText).then(function () {
+          status.textContent = "Wine Log link copied. Paste it to share with your friends.";
+        }).catch(function () {
+          status.textContent = "Could not copy the link. Try sharing " + shareUrl;
+        });
+      };
+      if (navigator.share) {
+        navigator.share({ title: "Wine Log", text: "Wine Log: log every wine you try in one place.", url: shareUrl })
+          .then(function () { status.textContent = "Shared Wine Log."; })
+          .catch(function (err) { if (err && err.name !== "AbortError") fallback(); });
+      } else {
+        fallback();
+      }
+    });
+  }
+
   function barHTML() { return '<div class="wl-panel-bar"><span></span><button type="button" class="wl-close">Done</button></div>'; }
   function wireClose(panel) {
     var c = panel.querySelector(".wl-close");
