@@ -153,3 +153,38 @@
 .wl-retailer small{display:block;color:#5c4636;font-size:.74rem}
 .wl-retailer-arrow{font-weight:700}
 .wl-tn-note{margin:12px 0 0;text-align:center;color:#5c4636;font-size:.8rem}
+
+
+/* Synced Pro Membership, Share with Friends, and Friend Invite Detected cards (Dec 28, 2026) */
+.wl-tool .wl-tool-sub-burgundy{color:#7a1e2c;font-weight:700}
+.wl-pro-card{position:relative;overflow:hidden;background:linear-gradient(155deg,#fff 0%,#fffdf9 58%,#fbf4e8 100%);border:1.3px solid #d4b87e;border-radius:24px;padding:26px 20px 22px;text-align:center;box-shadow:0 6px 20px rgba(84,52,28,.08);margin-bottom:14px}
+.wl-ribbon{position:absolute;top:16px;right:-34px;transform:rotate(42deg);background:#1b3358;color:#fff;font-size:.66rem;font-weight:700;letter-spacing:.1em;padding:5px 40px;box-shadow:0 2px 6px rgba(0,0,0,.18)}
+.wl-seal{width:54px;height:54px;margin:0 auto 12px;border-radius:50%;border:1.4px solid #d4b87e;display:flex;align-items:center;justify-content:center;background:#fffdf9;font-size:1.35rem;color:#7a1e2c}
+.wl-pro-eyebrow{font-size:.7rem;font-weight:700;letter-spacing:.14em;color:#8a6b39;margin:0 0 8px}
+.wl-pro-hero{font-family:"Libre Baskerville",Georgia,serif;font-size:1.65rem;line-height:1.18;color:#2b1c14;margin:0 0 8px}
+.wl-pro-sub{font-size:.94rem;color:#6f5b4a;margin:0 0 14px}
+.wl-pro-price-row{display:flex;align-items:baseline;justify-content:center;gap:6px;flex-wrap:wrap;margin:0 0 6px}
+.wl-pro-price{font-size:2.1rem;font-weight:700;color:#2b1c14;letter-spacing:-.02em}
+.wl-pro-price-tag{font-size:.92rem;font-weight:600;color:#3a271b}
+.wl-pro-checks{list-style:none;padding:0;margin:16px auto 18px;max-width:300px;text-align:left}
+.wl-pro-checks li{display:flex;align-items:flex-start;gap:10px;margin-bottom:9px;font-size:.92rem;font-weight:600;color:#2b1c14}
+.wl-pro-check-dot{flex:0 0 20px;height:20px;border-radius:50%;background:#3b2314;color:#fff;font-size:.72rem;display:inline-flex;align-items:center;justify-content:center;margin-top:1px}
+.wl-btn-disabled{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;padding:13px 16px;border-radius:999px;border:1px solid #cbb69a;background:linear-gradient(180deg,#7a6555 0%,#5d4b3e 100%);color:#fff;font:inherit;cursor:not-allowed;opacity:.82}
+.wl-btn-disabled strong{font-size:.98rem;font-weight:600;line-height:1.2}
+.wl-btn-disabled span{font-size:.78rem;opacity:.92;margin-top:2px}
+.wl-annual-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;text-align:left;margin-bottom:6px}
+.wl-annual-title{font-family:"Libre Baskerville",Georgia,serif;font-size:1.18rem;font-weight:700;line-height:1.22;color:#2b1c14;margin:0}
+.wl-annual-price{font-size:1.75rem;font-weight:700;color:#2b1c14;white-space:nowrap}
+.wl-annual-price small{font-size:.88rem;font-weight:600;color:#5a4636}
+.wl-annual-renew{text-align:left;font-size:.84rem;color:#6f5b4a;margin:0 0 14px}
+.wl-preview-box{background:#f5ede0;border:1px solid #d4b87e;border-radius:16px;padding:14px;text-align:left;margin:14px 0 16px}
+.wl-preview-label{font-size:.68rem;font-weight:700;letter-spacing:.1em;color:#7a1e2c;margin:0 0 6px}
+.wl-preview-copy{font-size:.86rem;color:#2b1c14;margin:0 0 12px;line-height:1.45}
+.wl-link-card{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid #d4b87e;border-radius:14px;padding:10px 12px}
+.wl-link-card img{width:46px;height:46px;border-radius:10px;object-fit:cover;border:1px solid #d4b87e}
+.wl-link-card-text{flex:1;min-width:0}
+.wl-link-card-text strong{display:block;font-family:"Libre Baskerville",Georgia,serif;font-size:.95rem;color:#2b1c14}
+.wl-link-card-text span{display:block;font-size:.8rem;color:#6f5b4a}
+.wl-espresso-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:14px 18px;border-radius:999px;border:0;background:linear-gradient(180deg,#5e3821 0%,#381f12 100%);color:#fff;font:inherit;font-size:.98rem;font-weight:600;cursor:pointer;box-shadow:0 6px 16px rgba(56,31,18,.22)}
+.wl-detected-circle{width:54px;height:54px;border-radius:50%;background:#2f6b47;color:#fff;font-size:1.5rem;font-weight:700;display:flex;align-items:center;justify-content:center;margin:0 auto 12px}
+.wl-detected-pill{display:inline-block;padding:7px 14px;border-radius:999px;background:#e8eef5;border:1px solid #b8c7d9;color:#244d78;font-size:.82rem;font-weight:600;margin:4px 0 12px}

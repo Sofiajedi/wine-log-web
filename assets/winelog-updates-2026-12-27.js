@@ -764,7 +764,8 @@
         '<button type="button" class="wl-tool" data-wl-open="drink"><span class="wl-tool-icon" aria-hidden="true">🍷</span><strong>Cellar Window</strong><span class="wl-tool-sub" data-wl-drink-sub></span></button>' +
         '<button type="button" class="wl-tool" data-wl-open="list"><span class="wl-tool-icon" aria-hidden="true">📋</span><strong>Scan Wine List</strong><span class="wl-tool-sub">Restaurant lists</span></button>' +
         '<button type="button" class="wl-tool" data-wl-open="share"><span class="wl-tool-icon" aria-hidden="true">↗</span><strong>Share Wine List</strong><span class="wl-tool-sub">Share with friends</span></button>' +
-        '<button type="button" class="wl-tool" data-wl-open="shareApp"><span class="wl-tool-icon" aria-hidden="true">✦</span><strong>Share Wine Log</strong><span class="wl-tool-sub">Share with your friends</span></button>' +
+        '<button type="button" class="wl-tool" data-wl-open="shareApp"><span class="wl-tool-icon" aria-hidden="true">🎁</span><strong>Share with Friends</strong><span class="wl-tool-sub wl-tool-sub-burgundy">Friends get $5 off</span></button>' +
+        '<button type="button" class="wl-tool" data-wl-open="pro"><span class="wl-tool-icon" aria-hidden="true">🍷</span><strong>Pro Membership</strong><span class="wl-tool-sub">$39.99 · $29.99/yr</span></button>' +
         '<button type="button" class="wl-tool" data-wl-open="dna"><span class="wl-tool-icon" aria-hidden="true">✦</span><strong>Your Taste DNA</strong><span class="wl-tool-sub" data-wl-dna-sub></span></button>' +
         "</div>");
       section.insertBefore(tools, section.firstChild);
@@ -971,41 +972,118 @@
     else if (kind === "dna") renderDNA(panel);
     else if (kind === "share") renderShare(panel);
     else if (kind === "shareApp") renderShareApp(panel);
+    else if (kind === "pro") renderPro(panel);
+    else if (kind === "inviteDetected") renderFriendInviteDetected(panel);
     else renderList(panel);
     var close = panel.querySelector(".wl-close");
     if (close) close.focus();
   }
 
+  function generateInviteToken() {
+    var bytes = new Uint8Array(16);
+    if (window.crypto && window.crypto.getRandomValues) {
+      window.crypto.getRandomValues(bytes);
+    } else {
+      for (var i = 0; i < bytes.length; i++) bytes[i] = Math.floor(Math.random() * 256);
+    }
+    var bin = "";
+    for (var j = 0; j < bytes.length; j++) bin += String.fromCharCode(bytes[j]);
+    return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  }
+
   function renderShareApp(panel) {
-    var shareUrl = "https://sofiajedi.github.io/wine-log-web/go.html";
-    var shareText = "Wine Log: log every wine you try in one place. Try Wine Log: " + shareUrl;
+    var prefix = "Wine Log: log every wine you try in one place. Here's my Wine Log invite. You get $5 off your first year of Pro Annual ($24.99 for your first year, then $29.99/year). Your first 12 wine logs are free. Tap my invite to get it:";
     panel.innerHTML = barHTML() +
-      '<div class="wl-head"><h2>Share Wine Log with your friends</h2><p>Send a friend the link to try Wine Log, your Private Wine Log Cellar.</p></div>' +
-      '<div class="wl-card">' +
-        '<p class="wl-note" style="margin-bottom:14px">Wine Log: log every wine you try in one place.</p>' +
-        '<button type="button" class="primary-btn full" data-wl-share-app-btn>↗ Share Wine Log with your friends</button>' +
+      '<div class="wl-pro-card" style="margin-top:8px">' +
+        '<div style="font-size:1.5rem;color:#b89242;margin-bottom:6px" aria-hidden="true">↗</div>' +
+        '<h2 class="wl-pro-hero" style="font-size:1.45rem">Share Wine Log</h2>' +
+        '<p class="wl-pro-sub" style="margin-bottom:10px">Share Wine Log with your friends. Each friend gets $5 off their first year of Pro Annual. Share with as many friends as you like.</p>' +
+        '<div class="wl-preview-box">' +
+          '<p class="wl-preview-label">MESSAGE PREVIEW</p>' +
+          '<p class="wl-preview-copy">' + esc(prefix) + '</p>' +
+          '<div class="wl-link-card">' +
+            '<img src="./icons/logo-192.png" alt="Wine Log logo">' +
+            '<div class="wl-link-card-text"><strong>Wine Log</strong><span>Share Wine Log with your friend</span></div>' +
+            '<span style="color:#8b7561;font-weight:700" aria-hidden="true">&rsaquo;</span>' +
+          '</div>' +
+        '</div>' +
+        '<button type="button" class="wl-espresso-btn" data-wl-share-app-btn>↗ Share Wine Log</button>' +
         '<p class="wl-note" data-wl-share-app-status style="margin-top:10px"></p>' +
+        '<p class="wl-note" style="margin-top:10px">Each friend gets their own invite link. The $5 off is for Pro Annual only. Lifetime Pro Membership stays $39.99.</p>' +
       '</div>' +
       '<p class="wl-footer">Wine Log is for adults 21 and older. &copy; 2026 Umbrella App Studio</p>';
     wireClose(panel);
     var btn = panel.querySelector("[data-wl-share-app-btn]");
     var status = panel.querySelector("[data-wl-share-app-status]");
     btn.addEventListener("click", function () {
+      var token = generateInviteToken();
+      var inviteUrl = "https://sofiajedi.github.io/wine-log-privacy/invite.html?i=" + encodeURIComponent(token);
+      var fullText = prefix + " " + inviteUrl;
       var fallback = function () {
-        copyText(shareText).then(function () {
-          status.textContent = "Wine Log link copied. Paste it to share with your friends.";
+        copyText(fullText).then(function () {
+          status.textContent = "Invite link copied. Paste it to share with your friend.";
         }).catch(function () {
-          status.textContent = "Could not copy the link. Try sharing " + shareUrl;
+          status.textContent = "Could not copy automatically. Share this invite link with your friend.";
         });
       };
       if (navigator.share) {
-        navigator.share({ title: "Wine Log", text: "Wine Log: log every wine you try in one place.", url: shareUrl })
-          .then(function () { status.textContent = "Shared Wine Log."; })
+        navigator.share({ title: "Wine Log — Share Wine Log with your friend", text: prefix, url: inviteUrl })
+          .then(function () { status.textContent = "Invite shared."; })
           .catch(function (err) { if (err && err.name !== "AbortError") fallback(); });
       } else {
         fallback();
       }
     });
+  }
+
+  function renderPro(panel) {
+    panel.innerHTML = barHTML() +
+      '<div class="wl-pro-card" style="margin-top:8px">' +
+        '<div class="wl-ribbon">BEST VALUE</div>' +
+        '<div class="wl-seal" aria-hidden="true">🍷</div>' +
+        '<p class="wl-pro-eyebrow">WINE LOG &bull; THE FOUNDING 1,000 CLUB</p>' +
+        '<h2 class="wl-pro-hero">Fine Wine.<br>Timeless Memories.</h2>' +
+        '<p class="wl-pro-sub">Your wine journey. Yours forever.</p>' +
+        '<div class="wl-pro-price-row"><span class="wl-pro-price">$39.99</span><span class="wl-pro-price-tag">Lifetime &middot; one-time</span></div>' +
+        '<p style="font-weight:700;color:#2b1c14;margin:4px 0 2px">Pay once. Enjoy Pro for life.</p>' +
+        '<p class="wl-note" style="margin:0">No recurring subscription</p>' +
+        '<ul class="wl-pro-checks">' +
+          '<li><span class="wl-pro-check-dot" aria-hidden="true">&#10003;</span><span>Unlimited wine logging</span></li>' +
+          '<li><span class="wl-pro-check-dot" aria-hidden="true">&#10003;</span><span>Export your wine collection anytime</span></li>' +
+          '<li><span class="wl-pro-check-dot" aria-hidden="true">&#10003;</span><span>Lifetime Pro Membership</span></li>' +
+        '</ul>' +
+        '<button type="button" class="wl-btn-disabled" disabled aria-disabled="true"><strong>Claim My Lifetime Membership</strong><span>Coming soon on Android</span></button>' +
+        '<p class="wl-note" style="margin-top:10px">Available to the first 1,000 founding members.</p>' +
+      '</div>' +
+      '<div class="wl-pro-card">' +
+        '<div class="wl-annual-head">' +
+          '<h3 class="wl-annual-title">Prefer an annual<br>membership?</h3>' +
+          '<div class="wl-annual-price">$29.99<small>/year</small></div>' +
+        '</div>' +
+        '<p class="wl-annual-renew">Per year &middot; Automatically renews. Cancel anytime.</p>' +
+        '<button type="button" class="wl-btn-disabled" disabled aria-disabled="true"><strong>Join Pro Membership</strong><span>$29.99/year &middot; Coming soon on Android</span></button>' +
+      '</div>' +
+      '<p class="wl-note" style="text-align:center;margin:10px 6px 8px">$29.99 per year. Pro checkout on Android is coming soon; no purchase is available on web yet. Lifetime Pro Membership is $39.99 one-time.</p>' +
+      '<p class="wl-footer"><a href="https://sofiajedi.github.io/wine-log-privacy/terms.html" target="_blank" rel="noopener">Terms of Use</a> &middot; <a href="./privacy.html">Privacy Policy</a></p>';
+    wireClose(panel);
+  }
+
+  function renderFriendInviteDetected(panel) {
+    panel.innerHTML = barHTML() +
+      '<div class="wl-pro-card" style="margin-top:8px">' +
+        '<div class="wl-detected-circle" aria-hidden="true">&#10003;</div>' +
+        '<h2 class="wl-pro-hero" style="font-size:1.5rem">Invite from a<br>friend detected</h2>' +
+        '<div class="wl-detected-pill">Invite from a friend detected &middot; $5 off</div>' +
+        '<p class="wl-pro-sub" style="margin-bottom:10px">Your friend&#8217;s invite was detected automatically. Nothing to type.</p>' +
+        '<p style="font-size:.94rem;color:#2b1c14;margin:0 0 14px">You get <strong>$5 off your first year</strong> of Pro Annual: $24.99 for your first year, then $29.99/year.</p>' +
+        '<p class="wl-note" style="margin:0 0 16px"><strong>Pro on Android is coming soon.</strong> No checkout is available on web yet. On iPhone or iPad, open this invite link in the Wine Log app to redeem $5 off Pro Annual.</p>' +
+        '<button type="button" class="wl-espresso-btn" data-wl-see-pro>See Pro Membership</button>' +
+        '<p class="wl-note" style="margin-top:12px">For new Pro Annual members, once per account. Lifetime Pro Membership stays $39.99.</p>' +
+      '</div>' +
+      '<p class="wl-footer">Wine Log is for adults 21 and older. &copy; 2026 Umbrella App Studio</p>';
+    wireClose(panel);
+    var seePro = panel.querySelector("[data-wl-see-pro]");
+    if (seePro) seePro.addEventListener("click", function () { openPanel("pro"); });
   }
 
   function barHTML() { return '<div class="wl-panel-bar"><span></span><button type="button" class="wl-close">Done</button></div>'; }
@@ -1857,4 +1935,15 @@
     scannedLists: scannedLists, formatScannedShare: formatScannedShare, saveScannedList: saveScannedList, tryNextPick: tryNextPick, savedPriceZip: savedPriceZip, savePriceZip: savePriceZip,
     lowestPriceURL: lowestPriceURL, retailerLinks: retailerLinks
   };
+
+  // Auto-detect friend invite link (?i=<token>) on Samsung/Android web app (Dec 28, 2026)
+  (function () {
+    try {
+      var p = new URLSearchParams(window.location.search);
+      var tok = (p.get("i") || "").trim();
+      if (/^[A-Za-z0-9_-]{12,64}$/.test(tok)) {
+        setTimeout(function () { openPanel("inviteDetected"); }, 350);
+      }
+    } catch (e) {}
+  })();
 })();
