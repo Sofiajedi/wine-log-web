@@ -1954,7 +1954,7 @@
  * top edge of the tab bar above the selected tab. With reduced motion: no particles or glow. */
 (function () {
   "use strict";
-  var DURATION = 450;
+  var DURATION = 550;
   var COUNT = 18;
   var reduce = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
 
@@ -1962,11 +1962,11 @@
     var list = [];
     for (var i = 0; i < COUNT; i++) {
       var jitter = ((i * 37) % 11 - 5) * 0.018;
-      var travel = 15 + ((i * 53) % 10) / 9 * 6;
+      var travel = 20 + ((i * 53) % 10) / 9 * 7;
       list.push({
         angle: (i / COUNT) * 2 * Math.PI + jitter,
-        travel: Math.min(travel, 21),
-        size: 1.6 + ((i * 17) % 5) * 0.3,
+        travel: Math.min(travel, 27),
+        size: 3.2 + ((i * 17) % 5) * 0.3,
         champagne: i % 4 === 1
       });
     }
@@ -2004,8 +2004,8 @@
       var eased = 1 - Math.pow(1 - t, 2.2);
       var opacity = t >= 1 ? 0 : t < 0.3 ? 1 : 1 - (t - 0.3) / 0.7;
       dots.forEach(function (o) {
-        var dist = 9 + (o.p.travel - 9) * eased;
-        var s = 1 - 0.35 * t;
+        var dist = 11 + (o.p.travel - 11) * eased;
+        var s = 1 - 0.25 * t;
         o.el.style.transform = "translate(" + (Math.cos(o.p.angle) * dist).toFixed(2) + "px," + (Math.sin(o.p.angle) * dist).toFixed(2) + "px) scale(" + s.toFixed(3) + ")";
         o.el.style.opacity = opacity.toFixed(3);
       });

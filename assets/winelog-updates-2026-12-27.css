@@ -196,7 +196,8 @@
 .nav-item{position:relative}
 .nav-item.wl-tab-accent>svg{color:#7A2233}
 .wl-tab-burst{position:absolute;left:50%;top:15px;width:0;height:0;pointer-events:none;z-index:2}
-.wl-tab-burst i{position:absolute;left:0;top:0;border-radius:50%;display:block}
+.wl-tab-burst i{position:absolute;left:0;top:0;border-radius:50%;display:block;box-shadow:0 0 0 .6px rgba(138,100,32,.55)}
+.wl-tab-burst,.wl-tab-glow{z-index:4}
 .wl-tab-glow{position:absolute;left:50%;top:15px;width:26.4px;height:26.4px;margin:-13.2px 0 0 -13.2px;border-radius:50%;pointer-events:none;z-index:1;
   background:radial-gradient(circle,rgba(201,162,78,.34) 0%,rgba(201,162,78,.18) 55%,rgba(201,162,78,0) 100%)}
 @media (prefers-reduced-motion:reduce){.wl-tab-burst,.wl-tab-glow{display:none!important}}
