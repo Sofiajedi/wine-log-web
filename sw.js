@@ -1,4 +1,4 @@
-const CACHE_NAME = "wine-log-v12";
+const CACHE_NAME = "wine-log-v13";
 const PRECACHE = [
   "./",
   "./index.html",
@@ -16,6 +16,8 @@ const PRECACHE = [
   "./assets/index-BnOCaoJY.css",
   "./assets/winelog-updates-2026-12-27.js",
   "./assets/winelog-updates-2026-12-27.css",
+  "./assets/pairing-guide-2026-12-31.js",
+  "./assets/pairing-guide-2026-12-31.css",
   "./audio/vineyard_piano.m4a",
   "./audio/cellar_jazz.m4a",
   "./audio/vineyard_nature.m4a",

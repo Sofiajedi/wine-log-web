@@ -1,0 +1,20 @@
+.wlp { min-width: 0; overflow-wrap: anywhere; }
+.wlp-title { margin-bottom: 6px; }
+.wlp-subtitle { margin: 0 0 14px; color: var(--brown); }
+.wlp-guide { margin: 16px 0; padding: 14px; border: 1px solid #c9a24e99; border-radius: 14px; background: #fffdf8b8; }
+.wlp h3 { font-family: "Libre Baskerville", Georgia, serif; font-size: 1.08rem; line-height: 1.35; color: #4a2f1f; margin: 0 0 12px; }
+.wlp h4 { font-family: "Libre Baskerville", Georgia, serif; font-size: .95rem; font-weight: 400; line-height: 1.4; color: #7a2233; margin: 0 0 3px; }
+.wlp-suggestion + .wlp-suggestion { margin-top: 12px; padding-top: 12px; border-top: 1px solid #c9a24e40; }
+.wlp-suggestion strong { font-size: .9rem; font-weight: 600; }
+.wlp-suggestion p, .wlp-pairing p { margin: 3px 0 0; font-size: .9rem; line-height: 1.4; color: #6b4a36; }
+.wlp-cellar { margin-top: 18px; }
+.wlp-empty { margin: 0; padding: 14px; border: 1px solid #c9a24e99; border-radius: 14px; color: #6b4a36; }
+.wlp-details, .wlp-pairing { min-width: 0; }
+.wlp-pairing { margin-top: 10px; }
+.wlp .mini-bottle img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.wlp-yours { display: inline-block; margin-left: 6px; padding: 2px 6px; border-radius: 20px; background: #4a2f1f; color: #fff; font: 700 .65rem "Source Sans 3", sans-serif; vertical-align: middle; }
+.wlp summary { margin-top: 10px; cursor: pointer; color: #7a5a20; font-weight: 600; font-size: .9rem; }
+.wlp-less, .wlp details[open] .wlp-more { display: none; }
+.wlp details[open] .wlp-less { display: inline; }
+.wlp-footer { margin: 12px 0 0; font-size: .8rem; line-height: 1.4; color: #6b4a36; }
+.wlp .wlp-footer + .wlp-footer { margin-top: 8px; text-align: center; }
