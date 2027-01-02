@@ -206,21 +206,21 @@
 .wl-premium-intro>p:last-child{margin:0;font-size:14px;color:#654B3A}
 .wl-premium-plans{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .wl-premium-plan{min-width:0;box-sizing:border-box;display:flex;flex-direction:column;overflow:hidden;border-radius:20px;text-align:center;border:1.5px solid #C9A24E}
-.wl-premium-lifetime{background:linear-gradient(180deg,#7A2233,#4A2F1F);color:#FBF5EC;border-color:#D4AF37;box-shadow:0 5px 14px #4A2F1F26}
+.wl-premium-lifetime{background:#FBF5EC;color:#4A2F1F;border-color:#C9A24E;box-shadow:0 6px 20px rgba(84,52,28,.08)}
 .wl-premium-yearly{background:#FBF5EC;color:#4A2F1F}
 .wl-premium-band{padding:8px 4px;font-size:11px;font-weight:700;letter-spacing:.08em;color:#4A2F1F}
-.wl-premium-lifetime .wl-premium-band{background:linear-gradient(90deg,#E5C878,#D4AF37,#C9A24E)}
+.wl-premium-lifetime .wl-premium-band{background:#F0E3CD}
 .wl-premium-yearly .wl-premium-band{background:#F0E3CD}
 .wl-premium-body{display:flex;flex:1;flex-direction:column;align-items:center;padding:16px 8px;gap:7px}
 .wl-premium-body h3{font-family:"Libre Baskerville",Georgia,serif;font-size:21px;line-height:1.2;margin:0}
 .wl-premium-price{font-family:"Libre Baskerville",Georgia,serif;font-size:30px;font-weight:700;line-height:1.15;white-space:nowrap}
-.wl-premium-lifetime .wl-premium-price{color:#F0D58E}
+.wl-premium-lifetime .wl-premium-price{color:#4A2F1F}
 .wl-premium-term{font-size:14px;font-weight:600;margin:0}
 .wl-premium-detail{font-size:13px;line-height:1.35;margin:0 0 8px}
 .wl-premium-body button{margin-top:auto;box-sizing:border-box;width:100%;min-height:92px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:9px 5px;border:0;border-radius:14px;font:inherit;line-height:1.2;white-space:normal;overflow-wrap:anywhere;cursor:not-allowed}
 .wl-premium-body button strong{font-size:14px}
 .wl-premium-body button span{font-size:12px}
-.wl-premium-lifetime button{background:#D4AF37;color:#4A2F1F}
+.wl-premium-lifetime button{background:#4A2F1F;color:#FBF5EC}
 .wl-premium-yearly button{background:#4A2F1F;color:#FBF5EC}
 .wl-premium-founding{text-align:center;font-size:13px;color:#654B3A;margin:14px 0}
 .wl-premium-features{background:#FBF5EC;border:1px solid #C9A24E;border-radius:20px;padding:18px}
@@ -233,6 +233,6 @@
 .wl-premium-footer{padding-bottom:calc(32px + env(safe-area-inset-bottom))!important}
 .wl-premium-footer a{color:#7A2233!important}
 @media(max-width:340px){.wl-premium-price{font-size:25px}.wl-premium-band{font-size:10px;letter-spacing:.03em}}
-.wl-panel .wl-premium-lifetime .wl-premium-body h3{color:#FBF5EC}
+.wl-panel .wl-premium-lifetime .wl-premium-body h3{color:#4A2F1F}
 .wl-panel .wl-premium-yearly .wl-premium-body h3,.wl-panel .wl-premium-features h3{color:#4A2F1F}
 .wl-panel:has(.wl-premium-pro) .wl-panel-bar{background:var(--canvas)}
