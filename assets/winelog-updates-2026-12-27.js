@@ -1,5 +1,5 @@
 /* Wine Log web updates — Dec 27, 2026
- * New Wine Log logo in the header, year-round header string of lights, and the latest Wine Log features:
+ * New Wine Log logo in the header, no header string of lights (removed Jan 1, 2027), and the latest Wine Log features:
  * Cellar Window, Scan Wine List, Share Wine List (recent scanned wine lists), Your Taste DNA with Try Next and
  * ZIP-code lowest-price links, and curved / dim-light label reading.
  * Everything runs on this device; wines stay in this browser's storage.
@@ -726,21 +726,7 @@
   function decorateHeader() {
     var header = document.querySelector(".app-header");
     if (!header) return;
-    if (!header.querySelector(".wl-lights")) {
-      var lights = document.createElement("div");
-      lights.className = "wl-lights";
-      lights.setAttribute("aria-hidden", "true");
-      var colors = ["#f6c453", "#e8564f", "#6fbf73", "#5aa9e6", "#f29ac0"];
-      var html = '<span class="wl-wire"></span>';
-      var width = header.clientWidth || 430;
-      var count = Math.max(8, Math.round(width / 26));
-      for (var i = 0; i < count; i++) {
-        var left = ((i + 0.5) / count) * 100;
-        html += '<span class="wl-bulb" style="left:calc(' + left.toFixed(2) + '% - 3.5px);background:' + colors[i % colors.length] + ";color:" + colors[i % colors.length] + '88"></span>';
-      }
-      lights.innerHTML = html;
-      header.appendChild(lights);
-    }
+    header.querySelectorAll(".wl-lights").forEach(function (lights) { lights.remove(); });
     var side = header.querySelector(".header-side:not(.right)");
     if (side && !side.querySelector(".wl-header-logo")) {
       var img = document.createElement("img");
@@ -1037,34 +1023,8 @@
   }
 
   function renderPro(panel) {
-    panel.innerHTML = barHTML() +
-      '<div class="wl-pro-card" style="margin-top:8px">' +
-        '<div class="wl-ribbon">BEST VALUE</div>' +
-        '<div class="wl-seal" aria-hidden="true">🍷</div>' +
-        '<p class="wl-pro-eyebrow">WINE LOG &bull; THE FOUNDING 1,000 CLUB</p>' +
-        '<h2 class="wl-pro-hero">Fine Wine.<br>Timeless Memories.</h2>' +
-        '<p class="wl-pro-sub">Your wine journey. Yours forever.</p>' +
-        '<div class="wl-pro-price-row"><span class="wl-pro-price">$39.99</span><span class="wl-pro-price-tag">Lifetime &middot; one-time</span></div>' +
-        '<p style="font-weight:700;color:#2b1c14;margin:4px 0 2px">Pay once. Enjoy Pro for life.</p>' +
-        '<p class="wl-note" style="margin:0">No recurring subscription</p>' +
-        '<ul class="wl-pro-checks">' +
-          '<li><span class="wl-pro-check-dot" aria-hidden="true">&#10003;</span><span>Unlimited wine logging</span></li>' +
-          '<li><span class="wl-pro-check-dot" aria-hidden="true">&#10003;</span><span>Export your wine collection anytime</span></li>' +
-          '<li><span class="wl-pro-check-dot" aria-hidden="true">&#10003;</span><span>Lifetime Pro Membership</span></li>' +
-        '</ul>' +
-        '<button type="button" class="wl-btn-disabled" disabled aria-disabled="true"><strong>Claim My Lifetime Membership</strong><span>Coming soon on Android</span></button>' +
-        '<p class="wl-note" style="margin-top:10px">Available to the first 1,000 founding members.</p>' +
-      '</div>' +
-      '<div class="wl-pro-card">' +
-        '<div class="wl-annual-head">' +
-          '<h3 class="wl-annual-title">Prefer an annual<br>membership?</h3>' +
-          '<div class="wl-annual-price">$29.99<small>/year</small></div>' +
-        '</div>' +
-        '<p class="wl-annual-renew">Per year &middot; Automatically renews. Cancel anytime.</p>' +
-        '<button type="button" class="wl-btn-disabled" disabled aria-disabled="true"><strong>Join Pro Membership</strong><span>$29.99/year &middot; Coming soon on Android</span></button>' +
-      '</div>' +
-      '<p class="wl-note" style="text-align:center;margin:10px 6px 8px">$29.99 per year. Pro checkout on Android is coming soon; no purchase is available on web yet. Lifetime Pro Membership is $39.99 one-time.</p>' +
-      '<p class="wl-footer"><a href="https://sofiajedi.github.io/wine-log-privacy/terms.html" target="_blank" rel="noopener">Terms of Use</a> &middot; <a href="./privacy.html">Privacy Policy</a></p>';
+    panel.innerHTML = barHTML() + "<div class=\"wl-premium-pro\">\n  <div class=\"wl-premium-intro\"><p class=\"wl-premium-eyebrow\">WINE LOG PRO</p><h2>Your wine journey. Yours forever.</h2><p>Choose the membership that suits you.</p></div>\n  <div class=\"wl-premium-plans\">\n    <section class=\"wl-premium-plan wl-premium-lifetime\" aria-label=\"Lifetime\">\n      <div class=\"wl-premium-band\">BEST VALUE</div>\n      <div class=\"wl-premium-body\"><h3>Lifetime</h3><div class=\"wl-premium-price\">$39.99</div><p class=\"wl-premium-term\">One-time purchase</p><p class=\"wl-premium-detail\">Pay once.<br>No recurring subscription.</p>\n      <button type=\"button\" disabled aria-disabled=\"true\"><strong>Claim My Lifetime Membership</strong><span>Coming soon on Android</span></button></div>\n    </section>\n    <section class=\"wl-premium-plan wl-premium-yearly\" aria-label=\"Yearly\">\n      <div class=\"wl-premium-band\">ANNUAL PLAN</div>\n      <div class=\"wl-premium-body\"><h3>Yearly</h3><div class=\"wl-premium-price\">$29.99</div><p class=\"wl-premium-term\">Per year</p><p class=\"wl-premium-detail\">Automatically renews.<br>Cancel anytime.</p>\n      <button type=\"button\" disabled aria-disabled=\"true\"><strong>Join Pro Membership</strong><span>$29.99/year</span><span>Coming soon on Android</span></button></div>\n    </section>\n  </div>\n  <p class=\"wl-premium-founding\">Lifetime is available to the first 1,000 founding members.</p>\n  <section class=\"wl-premium-features\"><h3>Included with both memberships</h3><ul>\n    <li><span aria-hidden=\"true\">&#10003;</span>Unlimited wine logging</li>\n    <li><span aria-hidden=\"true\">&#10003;</span>Export your wine collection anytime</li>\n    <li><span aria-hidden=\"true\">&#10003;</span>All Pro Membership features</li>\n  </ul><p>Your first 12 wine logs are free.</p></section>\n</div><p class=\"wl-note wl-premium-disclosure\">Yearly: $29.99 per year. Automatically renews every year until canceled. Cancel anytime. Pro checkout on Android is coming soon; no purchase is available on web yet. Lifetime Pro Membership is $39.99 one-time.</p>" +
+      '<p class="wl-footer wl-premium-footer"><a href="https://sofiajedi.github.io/wine-log-privacy/terms.html" target="_blank" rel="noopener">Terms of Use</a> &middot; <a href="./privacy.html">Privacy Policy</a></p>';
     wireClose(panel);
   }
 

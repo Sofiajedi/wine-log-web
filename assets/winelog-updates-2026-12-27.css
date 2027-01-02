@@ -1,9 +1,5 @@
 /* Wine Log web updates, Dec 27, 2026: new logo, year-round header lights, Cellar Window, Scan Wine List, Your Taste DNA, label reading. Chocolatier Gift Box palette. */
-.wl-lights{position:absolute;left:0;right:0;top:0;height:16px;pointer-events:none;z-index:21;overflow:hidden}
-.wl-lights .wl-wire{position:absolute;left:0;right:0;top:3px;height:1.5px;background:linear-gradient(90deg,#6b4a22,#3d2a14,#6b4a22)}
-.wl-lights .wl-bulb{position:absolute;top:4px;width:7px;height:10px;border-radius:45% 45% 50% 50%;box-shadow:0 0 6px 2px currentColor;opacity:.95}
-.wl-lights .wl-bulb::before{content:"";position:absolute;left:2px;top:-3px;width:3px;height:3px;background:#3d2a14;border-radius:1px}
-.app-header{padding-top:calc(20px + env(safe-area-inset-top))}
+
 .wl-header-logo{width:34px;height:34px;border-radius:9px;object-fit:cover;box-shadow:0 0 0 1px #c9a24e99,0 2px 6px #2a1a1126;display:block}
 .header-side .wl-header-logo + .muted{display:none}
 
@@ -201,3 +197,42 @@
 .wl-tab-glow{position:absolute;left:50%;top:15px;width:26.4px;height:26.4px;margin:-13.2px 0 0 -13.2px;border-radius:50%;pointer-events:none;z-index:1;
   background:radial-gradient(circle,rgba(201,162,78,.34) 0%,rgba(201,162,78,.18) 55%,rgba(201,162,78,0) 100%)}
 @media (prefers-reduced-motion:reduce){.wl-tab-burst,.wl-tab-glow{display:none!important}}
+
+/* Premium Pro membership comparison, Jan 1, 2027 */
+.wl-premium-pro{color:#4A2F1F;padding:4px 0 8px}
+.wl-premium-intro{text-align:center;margin:0 0 16px}
+.wl-premium-pro .wl-premium-eyebrow{font-size:12px;font-weight:700;letter-spacing:.15em;color:#7A2233;margin:4px 0 6px}
+.wl-panel .wl-premium-intro h2{font-family:"Libre Baskerville",Georgia,serif;font-size:24px;line-height:1.25;color:#4A2F1F;text-align:center;margin:0 0 6px}
+.wl-premium-intro>p:last-child{margin:0;font-size:14px;color:#654B3A}
+.wl-premium-plans{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.wl-premium-plan{min-width:0;box-sizing:border-box;display:flex;flex-direction:column;overflow:hidden;border-radius:20px;text-align:center;border:1.5px solid #C9A24E}
+.wl-premium-lifetime{background:linear-gradient(180deg,#7A2233,#4A2F1F);color:#FBF5EC;border-color:#D4AF37;box-shadow:0 5px 14px #4A2F1F26}
+.wl-premium-yearly{background:#FBF5EC;color:#4A2F1F}
+.wl-premium-band{padding:8px 4px;font-size:11px;font-weight:700;letter-spacing:.08em;color:#4A2F1F}
+.wl-premium-lifetime .wl-premium-band{background:linear-gradient(90deg,#E5C878,#D4AF37,#C9A24E)}
+.wl-premium-yearly .wl-premium-band{background:#F0E3CD}
+.wl-premium-body{display:flex;flex:1;flex-direction:column;align-items:center;padding:16px 8px;gap:7px}
+.wl-premium-body h3{font-family:"Libre Baskerville",Georgia,serif;font-size:21px;line-height:1.2;margin:0}
+.wl-premium-price{font-family:"Libre Baskerville",Georgia,serif;font-size:30px;font-weight:700;line-height:1.15;white-space:nowrap}
+.wl-premium-lifetime .wl-premium-price{color:#F0D58E}
+.wl-premium-term{font-size:14px;font-weight:600;margin:0}
+.wl-premium-detail{font-size:13px;line-height:1.35;margin:0 0 8px}
+.wl-premium-body button{margin-top:auto;box-sizing:border-box;width:100%;min-height:92px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:9px 5px;border:0;border-radius:14px;font:inherit;line-height:1.2;white-space:normal;overflow-wrap:anywhere;cursor:not-allowed}
+.wl-premium-body button strong{font-size:14px}
+.wl-premium-body button span{font-size:12px}
+.wl-premium-lifetime button{background:#D4AF37;color:#4A2F1F}
+.wl-premium-yearly button{background:#4A2F1F;color:#FBF5EC}
+.wl-premium-founding{text-align:center;font-size:13px;color:#654B3A;margin:14px 0}
+.wl-premium-features{background:#FBF5EC;border:1px solid #C9A24E;border-radius:20px;padding:18px}
+.wl-premium-features h3{font-family:"Libre Baskerville",Georgia,serif;font-size:16px;margin:0 0 12px}
+.wl-premium-features ul{list-style:none;padding:0;margin:0}
+.wl-premium-features li{display:flex;align-items:center;gap:10px;margin:10px 0;font-size:15px}
+.wl-premium-features li span{flex:0 0 20px;height:20px;border-radius:50%;background:#C9A24E;color:#4A2F1F;display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:700}
+.wl-premium-features p{border-top:1px solid #C9A24E70;padding-top:12px;margin:14px 0 0;font-size:13px;color:#654B3A}
+.wl-premium-disclosure{color:#4A2F1F!important;text-align:center;margin:14px 6px 8px}
+.wl-premium-footer{padding-bottom:calc(32px + env(safe-area-inset-bottom))!important}
+.wl-premium-footer a{color:#7A2233!important}
+@media(max-width:340px){.wl-premium-price{font-size:25px}.wl-premium-band{font-size:10px;letter-spacing:.03em}}
+.wl-panel .wl-premium-lifetime .wl-premium-body h3{color:#FBF5EC}
+.wl-panel .wl-premium-yearly .wl-premium-body h3,.wl-panel .wl-premium-features h3{color:#4A2F1F}
+.wl-panel:has(.wl-premium-pro) .wl-panel-bar{background:var(--canvas)}
